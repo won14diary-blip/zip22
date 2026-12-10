@@ -107,6 +107,11 @@ form label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
 .box .small{font-size:12px;color:#5b6080;margin-top:10px}
 .pg .ans{font-size:20px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .pg .by{margin-top:18px;color:#5b6080;font-size:14px;text-align:right}
+.chatX{flex:none!important;width:44px;min-height:40px;border:0;background:none;color:#fff;font-size:24px;line-height:1;cursor:pointer;opacity:.8}
+.chatX:hover{opacity:1}
+.chatIcon{top:calc(env(safe-area-inset-top,0px) + 12px);left:max(16px,env(safe-area-inset-left,0px));width:56px;height:56px;border-radius:50%;border:0;background:var(--blue);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.chatIcon i{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#ff6b5a;color:#fff;font:700 12px/22px "Noto Sans KR",sans-serif;font-style:normal}
+@media(max-width:600px){.chatmin .acts{top:calc(env(safe-area-inset-top,0px) + 12px)}}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 200px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:30;max-width:calc(100% - 32px);text-align:center}
 </style>
 
@@ -147,10 +152,12 @@ form label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
     <button class="pill warn" id="bLeave" hidden>모임 나가기</button>
     <button class="pill" id="bClose" hidden>모임 없애기</button>
   </div>
-  <div class="hud chat">
+  <button class="hud chatIcon" id="chatOpen" hidden aria-label="채팅 열기"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 3.5V17H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="#fff"/><circle cx="8.5" cy="11" r="1.3" fill="#2a4bff"/><circle cx="12" cy="11" r="1.3" fill="#2a4bff"/><circle cx="15.5" cy="11" r="1.3" fill="#2a4bff"/></svg><i id="uMini" hidden></i></button>
+  <div class="hud chat" id="chatBox">
     <div class="tabs" role="tablist">
       <button role="tab" id="tAll" aria-selected="true">전체 채팅<i id="uAll" hidden></i></button>
       <button role="tab" id="tMeet" aria-selected="false" hidden>모임 채팅<i id="uMeet" hidden></i></button>
+      <button type="button" class="chatX" id="chatMin" aria-label="채팅 접기">×</button>
     </div>
     <div class="log" id="log" aria-live="polite"></div>
     <form class="say" id="sf"><input id="msg" maxlength="120" placeholder="메시지 입력" aria-label="메시지"><button>보내기</button></form>
@@ -168,6 +175,7 @@ form label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
       <button type="button" id="oPri" aria-pressed="false">비공개<small>코드로 들어오는 방</small></button>
     </div>
     <input id="mCode" maxlength="12" placeholder="비밀 코드 정하기 (4~12자)" hidden>
+    <p class="err" id="mErr"></p>
     <div class="row"><button type="button" class="x">취소</button><button class="ok">만들기</button></div>
   </form>
 </div>
@@ -176,6 +184,7 @@ form label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
   <form class="box" id="codeF">
     <h2>비밀방 입장</h2><p>친구에게 받은 코드를 입력하면 그 방으로 이동해요.</p>
     <input id="cIn" maxlength="12" placeholder="비밀 코드" required>
+    <p class="err" id="cErr"></p>
     <div class="row"><button type="button" class="x">취소</button><button class="ok">입장</button></div>
   </form>
 </div>
@@ -183,10 +192,9 @@ form label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
 <div class="bookv" id="bookv" hidden aria-label="2반 도감"><button class="bx" id="bookX" aria-label="도감 닫기">×</button><div class="pg" id="pg"></div><div class="pn" id="pn"></div></div>
 <div class="modal" id="mQ" hidden>
   <form class="box" id="qF">
-    <h2>질문 나무</h2><p>나무가 골라 준 질문이에요. 답변은 옆의 답변집에 모두에게 보여요.</p>
+    <h2>질문 나무</h2><p>나무가 골라 준 질문이에요. 답변은 내 닉네임과 함께 답변집에 올라가요.</p>
     <p class="qtext" id="qText"></p>
-    <div id="qBody"><textarea id="qAns" maxlength="300" placeholder="답변을 적어 줘 (300자까지)" required></textarea>
-    <div class="two"><button type="button" id="aAnon" aria-pressed="true">익명<small>이름 숨기기</small></button><button type="button" id="aNick" aria-pressed="false">닉네임 공개<small>내 닉네임 표시</small></button></div></div>
+    <div id="qBody"><textarea id="qAns" maxlength="300" placeholder="답변을 적어 줘 (300자까지)" required></textarea></div>
     <div class="row"><button type="button" class="x">닫기</button><button class="ok" id="qOk">답변 올리기</button></div>
     <p class="small">올린 답변은 나중에 고치거나 지울 수 없어요.</p>
   </form>
@@ -306,12 +314,54 @@ function startWorld(){
     s.scale.set(h*w/c.height,h,1);s.renderOrder=10;return s};
   const tree=(g,x,z,s=1)=>{cyl(g,.18*s,.22*s,1*s,'#8a5a3b',x,0,z);ball(g,.9*s,'#3fae5a',x,1.6*s,z);ball(g,.6*s,'#57c46f',x+.3*s,2.2*s,z+.2*s)};
   const bench=(g,x,z,ry)=>{box(g,2,.12,.6,'#b07a4a',x,.45,z,ry);box(g,.12,.45,.5,'#3b3b4f',x-.8,0,z,ry);box(g,.12,.45,.5,'#3b3b4f',x+.8,0,z,ry)};
+  const LM={};const LMat=(c,flat)=>LM[c+flat]||(LM[c+flat]=new T.MeshLambertMaterial({color:c,flatShading:!!flat}));
+  const ovalTable=(g,x,z,s)=>{const t=new T.Group();
+    const p=(geo,c,y,sx)=>{const m=new T.Mesh(geo,LMat(c));m.position.y=y;m.scale.x=sx||1.5;t.add(m);return m};
+    p(new T.CylinderGeometry(1.25,1.25,.08,40),'#c3cbf3',.02);p(new T.CylinderGeometry(1.15,1.15,.62,40),'#e4e8ff',.39);
+    p(new T.CylinderGeometry(2.6,2.6,.24,56),'#c9d0f7',.82);p(new T.CylinderGeometry(2.52,2.52,.04,56),'#f3f5ff',.96);p(new T.CylinderGeometry(2.38,2.38,.045,56),'#eceffe',.965);
+    const sh=new T.Mesh(new T.CircleGeometry(2.9,40),new T.MeshBasicMaterial({color:0x4a55a0,transparent:true,opacity:.16}));sh.rotation.x=-Math.PI/2;sh.position.y=.01;sh.scale.x=1.5;t.add(sh);
+    t.position.set(x,0,z);t.scale.setScalar(s);g.add(t);return t};
+  const stool=(g,x,z)=>{cyl(g,.42,.42,.5,'#dfe3fb',x,0,z);cyl(g,.46,.46,.06,'#f3f5ff',x,.5,z)};
+  const nearTree=(x,z,r)=>Math.hypot(x-11,z+6)<r;
+  const qRings=[],qSparks=[];
+  const starTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(220,230,255,.7)');gr.addColorStop(1,'rgba(220,230,255,0)');
+    x.fillStyle=gr;x.beginPath();x.moveTo(32,0);x.quadraticCurveTo(36,28,64,32);x.quadraticCurveTo(36,36,32,64);x.quadraticCurveTo(28,36,0,32);x.quadraticCurveTo(28,28,32,0);x.fill();const t=new T.CanvasTexture(c);return t})();
+  function qTree(g,X,Z){
+    const W='#e6e8fb',W2='#d7dbf6';
+    const plat=(r,h,y,c,seg)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r+.12,h,seg||8),LMat(c,1));m.position.set(X,y+h/2,Z);m.rotation.y=Math.PI/8;g.add(m)};
+    plat(4.6,.35,0,W2);plat(4.1,.35,.35,W);plat(1.6,.3,.7,W2,10);
+    box(g,2.4,.18,.9,W,X,0,Z+4.7);box(g,2.4,.18,.6,W2,X,.18,Z+4.4);
+    [[-2.9,1.6],[2.9,1.6],[-2.2,-2.8],[2.2,-2.8]].forEach(([dx,dz],i)=>{if(i>1)return;const m=box(g,1.1,2.4,.45,'#eef0ff',X+dx,.7,Z+dz);m.rotation.y=dx<0?.35:-.35;
+      const sp=new T.Sprite(new T.SpriteMaterial({map:starTex,transparent:true,depthWrite:false}));sp.scale.set(.8,.8,1);sp.position.set(X+dx+(dx<0?.12:-.12),2.1,Z+dz+.3);g.add(sp)});
+    for(let k=0;k<3;k++){const pts=[];for(let i=0;i<=14;i++){const t=i/14;const a=k*2.094+t*2.6;const rr=.55*(1-t*.45)+(t>.8?(t-.8)*2.2:0);pts.push(new T.Vector3(X+Math.cos(a)*rr,1+t*5.2,Z+Math.sin(a)*rr))}
+      const m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),30,.42*(k?0.85:1),8),LMat(W));g.add(m)}
+    const br=[[-3.2,7,.6],[3,7.2,-.4],[-1.4,7.6,-2.2],[1.8,7.4,2],[.2,8,.3],[-2.4,6.6,2.2],[2.6,6.5,-2.4]];
+    br.forEach(([dx,y,dz])=>{const c=new T.CatmullRomCurve3([new T.Vector3(X,5.6,Z),new T.Vector3(X+dx*.45,y-.8,Z+dz*.45),new T.Vector3(X+dx,y,Z+dz)]);g.add(new T.Mesh(new T.TubeGeometry(c,12,.17,6),LMat(W)))});
+    let sd=77;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+    const blues=['#5f86f0','#7fa2ff','#9db8ff','#c2d3ff','#e9efff','#6f93f7'];
+    for(let i=0;i<26;i++){const a=r()*6.283,d=r();const rad=1.3+r()*1.2;
+      const m=new T.Mesh(new T.IcosahedronGeometry(rad,1),LMat(blues[i%blues.length],1));
+      m.position.set(X+Math.cos(a)*d*4.6,6.6+r()*2.4-(d*.8),Z+Math.sin(a)*d*3.4);m.scale.y=.78;g.add(m)}
+    [[6,.22,.1],[5.2,-.2,.5]].forEach(([R,tx,tz],i)=>{const m=new T.Mesh(new T.TorusGeometry(R,.05,6,96),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85}));
+      m.position.set(X,5.4+i*1.6,Z);m.rotation.set(Math.PI/2+tx,tz,0);g.add(m);qRings.push({m,s:i?-.25:.18})});
+    for(let i=0;i<12;i++){const a=r()*6.283,d=1.6+r()*2.8;const x=X+Math.cos(a)*d,z=Z+Math.sin(a)*d*.8,y=4.6+r()*1.2;
+      const cr=new T.Mesh(new T.OctahedronGeometry(.22,0),new T.MeshLambertMaterial({color:0xf4f6ff,emissive:0x6677cc,emissiveIntensity:.35,flatShading:true}));cr.scale.y=2.3;cr.position.set(x,y,z);g.add(cr);
+      const th=new T.Mesh(new T.BoxGeometry(.02,1.1,.02),new T.MeshBasicMaterial({color:0xe8ecff}));th.position.set(x,y+.9,z);g.add(th)}
+    for(let i=0;i<22;i++){const sp=new T.Sprite(new T.SpriteMaterial({map:starTex,transparent:true,depthWrite:false}));const s=.35+r()*.6;sp.scale.set(s,s,1);
+      sp.position.set(X+(r()-.5)*11,3+r()*8,Z+(r()-.5)*8);g.add(sp);qSparks.push({sp,p:r()*6})}
+    const CX=X-2.2,CZ=Z+3;
+    {const th=new T.Mesh(new T.BoxGeometry(.03,1.4,.03),new T.MeshBasicMaterial({color:0xc7cdf5}));th.position.set(CX,5.05,CZ);g.add(th)}
+    const card=box(g,1.2,1.5,.06,'#ffffff',CX,2.9,CZ);card.rotation.y=.15;
+    const qm=label('?','#ffffff','#2a4bff',.9);qm.position.set(CX,3.65,CZ+.1);g.add(qm);
+    const ql=label('질문지 하나 뽑기','#2a4bff','#ffffff',.5);ql.position.set(CX,4.75,CZ+.1);g.add(ql);
+    const tl=label('2반 질문 나무','#ffffff','#2a4bff',.7);tl.position.set(X,10.6,Z);g.add(tl);
+    treeHit=new T.Mesh(new T.BoxGeometry(9,10,8),new T.MeshBasicMaterial({visible:false}));treeHit.position.set(X,5,Z);treeHit.userData.qtree=true;g.add(treeHit)}
   const tableMesh=(g,x,z,c)=>{cyl(g,1.1,1.1,.12,c,x,.75,z);cyl(g,.12,.12,.75,'#3b3b4f',x,0,z);
     for(let i=0;i<4;i++){const a=i*Math.PI/2+.4;cyl(g,.3,.3,.45,'#ffffff',x+Math.cos(a)*1.7,0,z+Math.sin(a)*1.7)}};
 
   let treeHit=null,ansHit=null,bookObj=null,bookHit=null,world=null,ground=null,space=0,tableLayer=null,privName='';const tableMeshes=new Map();const peers=new Map();const tables=new Map();
   function build(si){
-    if(world)scene.remove(world);world=new T.Group();scene.add(world);space=si;const S=SPACES[si];
+    qRings.length=0;qSparks.length=0;if(world)scene.remove(world);world=new T.Group();scene.add(world);space=si;const S=SPACES[si];
     scene.background=new T.Color(S.sky);scene.fog=new T.Fog(S.sky,30,si?40:90);
     ground=new T.Mesh(new T.PlaneGeometry(S.size*2+4,S.size*2+4),M(S.ground));ground.rotation.x=-Math.PI/2;world.add(ground);
     let sd=si*97+11;const r=()=>(sd=sd*16807%2147483647)/2147483647;
@@ -323,27 +373,24 @@ function startWorld(){
       cyl(world,.8,.95,1,'#14162a',0,.5,-2.2);const bk=new T.Group();box(bk,1.3,.22,1,'#2a4bff',0,0,0);box(bk,1.22,.18,.94,'#fffdf6',.02,.02,0);box(bk,.08,.24,1,'#14162a',-.64,0,0);bk.position.set(0,1.85,-2.2);bk.rotation.x=-.45;bk.scale.setScalar(2.2);world.add(bk);bookObj=bk;
       const bl=label('2반 도감 · 눌러서 펼치기','#ffc93c','#14162a',.5);bl.position.set(0,3.3,-2.2);world.add(bl);
       bookHit=new T.Mesh(new T.BoxGeometry(3.6,3.4,3),new T.MeshBasicMaterial({visible:false}));bookHit.position.set(0,1.7,-2.2);bookHit.userData.book=true;world.add(bookHit);
-      {const QX=7.5,QZ=-1;cyl(world,.35,.5,2.6,'#8a5a3b',QX,0,QZ);ball(world,2,'#3fae5a',QX,3.6,QZ);ball(world,1.4,'#57c46f',QX+1,4.4,QZ+.4);ball(world,1.3,'#4dbb65',QX-1.1,4.2,QZ-.3);
-       box(world,.04,.9,.04,'#14162a',QX-.9,2.3,QZ+1.25);const card=box(world,1,1.2,.06,'#ffffff',QX-.9,1.25,QZ+1.3);card.rotation.y=-.2;
-       const ql=label('질문지 하나 뽑기','#ffffff','#2a4bff',.5);ql.position.set(QX-.9,2.1,QZ+1.45);world.add(ql);
-       const tl=label('2반 질문 나무','#3fae5a','#ffffff',.6);tl.position.set(QX,6.2,QZ);world.add(tl);
-       treeHit=new T.Mesh(new T.BoxGeometry(4,6.5,4),new T.MeshBasicMaterial({visible:false}));treeHit.position.set(QX,3,QZ);treeHit.userData.qtree=true;world.add(treeHit);
-       const AX=QX+.6,AZ=QZ+3.6;cyl(world,.6,.7,.9,'#14162a',AX,0,AZ);const ab=new T.Group();box(ab,1.3,.22,1,'#3fae5a',0,0,0);box(ab,1.22,.18,.94,'#fffdf6',.02,.02,0);box(ab,.08,.24,1,'#14162a',-.64,0,0);ab.position.set(AX,1.3,AZ);ab.rotation.x=-.45;ab.scale.setScalar(1.6);world.add(ab);
+      {const QX=11,QZ=-6;qTree(world,QX,QZ);
+       const AX=QX-1.5,AZ=QZ+6.4;cyl(world,.6,.7,.9,'#dfe3fb',AX,0,AZ);const ab=new T.Group();box(ab,1.3,.22,1,'#5f86f0',0,0,0);box(ab,1.22,.18,.94,'#fffdf6',.02,.02,0);box(ab,.08,.24,1,'#14162a',-.64,0,0);ab.position.set(AX,1.3,AZ);ab.rotation.x=-.45;ab.scale.setScalar(1.6);world.add(ab);
        const al=label('질문 답변집','#ffffff','#14162a',.45);al.position.set(AX,2.3,AZ);world.add(al);
        ansHit=new T.Mesh(new T.BoxGeometry(2.4,2.8,2.4),new T.MeshBasicMaterial({visible:false}));ansHit.position.set(AX,1.2,AZ);ansHit.userData.ansbook=true;world.add(ansHit)}box(world,.15,3.4,.15,'#14162a',3,0,-3.5);
-      for(let i=0;i<46;i++){const a=r()*6.28,d=14+r()*18;const x=Math.cos(a)*d,z=Math.sin(a)*d;if(Math.abs(x)<3||Math.abs(z)<3)continue;tree(world,x,z,.8+r()*.6)}
-      [[8,8,0],[-8,8,0],[8,-8,Math.PI],[-8,-8,Math.PI],[12,0,Math.PI/2],[-12,0,Math.PI/2]].forEach(b=>bench(world,b[0],b[1],b[2]));
-      for(let i=0;i<8;i++){const a=i*Math.PI/4+.39;cyl(world,.08,.08,3,'#3b3b4f',Math.cos(a)*9,0,Math.sin(a)*9);ball(world,.3,'#ffe08a',Math.cos(a)*9,3.1,Math.sin(a)*9)}
+      for(let i=0;i<46;i++){const a=r()*6.28,d=14+r()*18;const x=Math.cos(a)*d,z=Math.sin(a)*d;if(Math.abs(x)<3||Math.abs(z)<3||nearTree(x,z,7))continue;tree(world,x,z,.8+r()*.6)}
+      [[8,8,0],[-8,8,0],[8,-8,Math.PI],[-8,-8,Math.PI],[12,0,Math.PI/2],[-12,0,Math.PI/2]].filter(b=>!nearTree(b[0],b[1],6.5)).forEach(b=>bench(world,b[0],b[1],b[2]));
+      for(let i=0;i<8;i++){const a=i*Math.PI/4+.39;if(nearTree(Math.cos(a)*9,Math.sin(a)*9,5.5))continue;cyl(world,.08,.08,3,'#3b3b4f',Math.cos(a)*9,0,Math.sin(a)*9);ball(world,.3,'#ffe08a',Math.cos(a)*9,3.1,Math.sin(a)*9)}
       for(let i=-S.size;i<=S.size;i+=2){box(world,.15,.8,.15,'#ffffff',i,0,-S.size);box(world,.15,.8,.15,'#ffffff',i,0,S.size);box(world,.15,.8,.15,'#ffffff',-S.size,0,i);box(world,.15,.8,.15,'#ffffff',S.size,0,i)}
     }else{
       const W=S.size;box(world,W*2,3,.3,'#ffffff',0,0,-W);box(world,.3,3,W*2,'#ffffff',-W,0,0);box(world,.3,3,W*2,'#ffffff',W,0,0);
-      if(si===1){for(let i=-2;i<=2;i++)box(world,3,2.6,.7,'#7a4b2a',i*4,0,-W+.6);for(let i=0;i<4;i++)tableMesh(world,(i%2?4:-4),(i<2?-2:4),'#8d6a45')}
-      if(si===2){for(let i=0;i<5;i++)tableMesh(world,-6+i*3,i%2?3:-1,'#ffffff');box(world,6,1.1,1,'#4a2f20',0,0,-W+1.5);ball(world,.4,'#c97b4a',-1,1.5,-W+1.5)}
+      if(si===1){for(let i=-2;i<=2;i++)box(world,3,2.6,.7,'#7a4b2a',i*4,0,-W+.6)}
+      if(si===2){box(world,6,1.1,1,'#4a2f20',0,0,-W+1.5);ball(world,.4,'#c97b4a',-1,1.5,-W+1.5)}
       if(si===3){box(world,W*2,.9,.2,'#3b3b4f',0,0,W);for(let i=0;i<3;i++)bench(world,-5+i*5,6,0);ball(world,3,'#ff7a45',0,6,-W-6)}
       if(si===4){const sea=new T.Mesh(new T.PlaneGeometry(W*2,10),M('#3ab3e8'));sea.rotation.x=-Math.PI/2;sea.position.set(0,.02,-W+5);world.add(sea);
         for(let i=0;i<3;i++){cyl(world,.06,.06,2.2,'#ffffff',-5+i*5,0,4);add(world,new T.ConeGeometry(1.6,.6,12),['#ff6b5a','#ffc93c','#2a4bff'][i],-5+i*5,2.4,4)}}
-      if(si===5){for(let i=0;i<40;i++)ball(world,.06+r()*.08,'#ffffff',(r()-.5)*W*2,1+r()*3,(r()-.5)*W*2);ball(world,2.2,'#a77bff',6,4,-W+1);cyl(world,3,3,.2,'#45c4ff',0,0,0)}
-      if(si===6){box(world,3,1,1.4,'#14162a',-5,0,-6);for(let i=0;i<7;i++)box(world,.36,.06,.9,'#ffffff',-6.3+i*.43,1,-6.2);cyl(world,.8,.8,.9,'#ff6b5a',5,0,-6);cyl(world,1.2,1.2,.2,'#ffffff',0,0,2)}
+      if(si===5){for(let i=0;i<40;i++)ball(world,.06+r()*.08,'#ffffff',(r()-.5)*W*2,1+r()*3,(r()-.5)*W*2);ball(world,2.2,'#a77bff',6,4,-W+1)}
+      if(si===6){box(world,3,1,1.4,'#14162a',-5,0,-6);for(let i=0;i<7;i++)box(world,.36,.06,.9,'#ffffff',-6.3+i*.43,1,-6.2);cyl(world,.8,.8,.9,'#ff6b5a',5,0,-6)}
+      ovalTable(world,0,0,1.7);for(let i=0;i<8;i++){const a=i*Math.PI/4;stool(world,Math.cos(a)*6.2,Math.sin(a)*4.4)}
     }
     if(si){bookObj=null;bookHit=null;treeHit=null;ansHit=null}
     tableLayer=new T.Group();world.add(tableLayer);tableMeshes.clear();
@@ -404,6 +451,11 @@ function startWorld(){
     $('#uAll').hidden=!unread.all;$('#uAll').textContent=unread.all;$('#uMeet').hidden=!unread.meet;$('#uMeet').textContent=unread.meet}
   const setTab=t=>{tab=t;unread[t]=0;$('#tAll').setAttribute('aria-selected',t==='all');$('#tMeet').setAttribute('aria-selected',t==='meet');renderLog()};
   $('#tAll').onclick=()=>setTab('all');$('#tMeet').onclick=()=>setTab('meet');
+  let mini=0;const chatMinimized=()=>!$('#chatBox').hidden?false:true;
+  const setMini=()=>{$('#uMini').hidden=!mini;$('#uMini').textContent=mini>99?'99+':mini};
+  const minChat=v=>{$('#chatBox').hidden=v;$('#chatOpen').hidden=!v;document.body.classList.toggle('chatmin',v);if(!v){mini=0;setMini()}ls.set('zip22-chatmin',v?'1':'0')};
+  $('#chatMin').onclick=()=>minChat(true);$('#chatOpen').onclick=()=>{minChat(false);$('#msg').focus()};
+  if(ls.get('zip22-chatmin')==='1')minChat(true);
   sys('2반 광장에 들어왔어요. 바닥을 누르거나 조이스틱으로 걸어 보세요.');
 
   /* ---------- Firebase 실시간 ---------- */
@@ -425,7 +477,7 @@ function startWorld(){
   function setTable(id,v){if(!v||!/^[a-z0-9]{4,12}$/.test(id))return;tables.set(id,{id,name:str(v.n,16),x:num(v.x),z:num(v.z),u:str(v.u,12)});drawTables()}
   function drawTables(){if(space||!tableLayer)return;
     for(const[id,t]of tableMeshes)if(!tables.has(id)){tableLayer.remove(t.g);tableMeshes.delete(id)}
-    for(const[id,tb]of tables)if(!tableMeshes.has(id)){const g=new T.Group();tableMesh(g,0,0,'#ffc93c');
+    for(const[id,tb]of tables)if(!tableMeshes.has(id)){const g=new T.Group();ovalTable(g,0,0,.75);
       const l=label('모임 · '+tb.name,'#2a4bff','#ffffff',.55);l.position.y=2.2;g.add(l);
       const hit=new T.Mesh(new T.CylinderGeometry(2,2,2.4,12),new T.MeshBasicMaterial({visible:false}));hit.position.y=1;hit.userData.table=tb;g.add(hit);
       g.position.set(tb.x,0,tb.z);tableLayer.add(g);tableMeshes.set(id,{g,hit})}}
@@ -434,6 +486,7 @@ function startWorld(){
     q.on('child_added',s=>{const v=s.val()||{};const t=str(v.t,120);if(!t)return;
       const m={n:str(v.n,10)||'친구',c:isCol(v.c),t};logs[where].push(m);if(tab!==where)unread[where]++;renderLog();
       if(num(v.ts)<joinedAt-2000)return;
+      if(chatMinimized()&&v.u!==uid){mini++;setMini()}
       const sameSpace=where==='meet'||(where==='all'&&!space);if(!sameSpace)return;
       if(v.u===uid)bubble(mine.av,t);else{const p=peers.get(str(v.u,12));if(p)bubble(p.av,t)}});
     return q}
@@ -473,15 +526,22 @@ function startWorld(){
   function leaveMeeting(silent){if(!meet)return;if(meetChat){meetChat.off();meetChat=null}
         meet=null;$('#tMeet').hidden=true;$('#bLeave').hidden=true;$('#bClose').hidden=true;setTab('all');if(!silent)toast('모임에서 나왔어요');pub(true)}
 
+  const keyOf=code=>{const h0=hash(code.trim().toLowerCase());return'p'+(1+h0%6)+'-'+h0.toString(36)};
+  const nameKey=n=>n.trim().toLowerCase().replace(/[.#$\[\]\/\s]+/g,'_');
+  async function createPrivate(code,name){if(!db)return'';const key=keyOf(code),nk=nameKey(name);
+    try{const[a,b]=await Promise.all([db.ref('rooms/'+key+'/name').once('value'),db.ref('roomNames/'+nk).once('value')]);
+      if(a.exists())return'이미 다른 비밀방이 쓰는 코드야. 다른 코드로 바꿔 줘.';
+      if(b.exists())return'같은 이름의 비밀방이 이미 있어. 다른 이름으로 바꿔 줘.';
+      await db.ref('roomNames/'+nk).set(key);await db.ref('rooms/'+key+'/name').set(name);return''}
+    catch(e){return'비밀방을 만들지 못했어. 다른 코드나 이름으로 다시 해 줘.'}}
   function goPrivate(code,name){leaveMeeting(true);
     const h=hash(code.trim().toLowerCase());const si=1+h%6;const key='p'+si+'-'+h.toString(36);
-    privName=name||'';build(si);mine.x=0;mine.z=4;target=null;
+    privName=name||'';build(si);mine.x=0;mine.z=7;target=null;
     $('#bMake').hidden=true;$('#bCode').hidden=true;$('#bLeave').hidden=false;$('#bLeave').textContent='광장으로 돌아가기';
     $('#tMeet').hidden=false;$('#tMeet').firstChild.textContent='비밀방 채팅';logs.meet=[];
     meet={id:key,name:privName,pub:false};
     sys(`비밀방에 들어왔어요. 코드를 아는 친구만 올 수 있어요.`,'meet');topicTips(key);setTab('meet');
-    if(db){const nref=db.ref('rooms/'+key+'/name');
-      if(name)nref.set(name);else nref.once('value',s=>{const n=str(s.val(),16);if(n){privName=n;$('#wName').textContent=n}});
+    if(db){if(!name)db.ref('rooms/'+key+'/name').once('value',s=>{const n=str(s.val(),16);if(n){privName=n;$('#wName').textContent=n}});
       meetChat=listenChat(db.ref('rooms/'+key+'/chat'),'meet')}
     enterRoom(key)}
   function leavePrivate(){if(meetChat){meetChat.off();meetChat=null}meet=null;privName='';build(0);mine.x=0;mine.z=9;target=null;
@@ -490,17 +550,15 @@ function startWorld(){
   $('#bClose').onclick=()=>{if(!meet||!meet.pub)return;const id=meet.id;leaveMeeting(true);if(db)db.ref('tables/'+id).remove();else{tables.delete(id);drawTables()}toast('모임을 없앴어요')};
 
   /* 질문 나무 */
-  let curQ=-1,anon=true;
+  let curQ=-1;
   const seenQ=()=>{try{const a=JSON.parse(ls.get('zip22-seenq')||'[]');return Array.isArray(a)?a.filter(n=>Number.isInteger(n)):[]}catch(e){return[]}};
-  const setAnon=v=>{anon=v;$('#aAnon').setAttribute('aria-pressed',v);$('#aNick').setAttribute('aria-pressed',!v)};
-  $('#aAnon').onclick=()=>setAnon(true);$('#aNick').onclick=()=>setAnon(false);
   function openQ(){const seen=seenQ();const left=QUESTIONS.map((_,i)=>i).filter(i=>!seen.includes(i));
     if(!left.length){curQ=-1;$('#qText').textContent='50개 질문을 모두 받았어요! 답변집에서 친구들의 답을 구경해 봐.';$('#qBody').hidden=true;$('#qOk').hidden=true}
     else{curQ=left[Math.random()*left.length|0];seen.push(curQ);ls.set('zip22-seenq',JSON.stringify(seen));
-      $('#qText').textContent=`Q${curQ+1}. ${QUESTIONS[curQ]}`;$('#qBody').hidden=false;$('#qOk').hidden=false;$('#qAns').value='';setAnon(true)}
+      $('#qText').textContent=`Q${curQ+1}. ${QUESTIONS[curQ]}`;$('#qBody').hidden=false;$('#qOk').hidden=false;$('#qAns').value=''}
     $('#mQ').hidden=false}
   $('#qF').onsubmit=e=>{e.preventDefault();const t=$('#qAns').value.trim().slice(0,300);if(curQ<0||!t)return;
-    const rec={q:curQ,t,n:anon?'':me.n.slice(0,10),u:uid,ts:db?firebase.database.ServerValue.TIMESTAMP:Date.now()};
+    const rec={q:curQ,t,n:me.n.slice(0,10),u:uid,ts:db?firebase.database.ServerValue.TIMESTAMP:Date.now()};
     $('#mQ').hidden=true;
     if(db)db.ref('qa/answers').push(rec).then(()=>toast('답변집에 올라갔어요')).catch(()=>toast('답변을 못 올렸어요. 연결을 확인해 줘'));
     else{ANSWERS.push(rec);toast('답변집에 올라갔어요')}};
@@ -511,8 +569,8 @@ function startWorld(){
   let isPub=true;
   const setPub=v=>{isPub=v;$('#oPub').setAttribute('aria-pressed',v);$('#oPri').setAttribute('aria-pressed',!v);$('#mCode').hidden=v;$('#mCode').required=!v};
   $('#oPub').onclick=()=>setPub(true);$('#oPri').onclick=()=>setPub(false);
-  $('#bMake').onclick=()=>{setPub(true);$('#mName').value='';$('#mCode').value='';$('#mMake').hidden=false;$('#mName').focus()};
-  $('#bCode').onclick=()=>{$('#cIn').value='';$('#mCode2').hidden=false;$('#cIn').focus()};
+  $('#bMake').onclick=()=>{$('#mErr').textContent='';setPub(true);$('#mName').value='';$('#mCode').value='';$('#mMake').hidden=false;$('#mName').focus()};
+  $('#bCode').onclick=()=>{$('#cErr').textContent='';$('#cIn').value='';$('#mCode2').hidden=false;$('#cIn').focus()};
   document.querySelectorAll('.modal .x').forEach(b=>b.onclick=()=>b.closest('.modal').hidden=true);
   $('#makeF').onsubmit=e=>{e.preventDefault();const name=$('#mName').value.trim().slice(0,16);if(!name)return;
     if(isPub){const id=rid();const a=mine.r;const tb={id,name,x:+(mine.x+Math.cos(a)*3.2).toFixed(1),z:+(mine.z-Math.sin(a)*3.2).toFixed(1)};
@@ -520,8 +578,12 @@ function startWorld(){
       if(db){db.ref('tables/'+id).set({n:name,x:tb.x,z:tb.z,u:uid})}else{tables.set(id,{...tb,u:uid});drawTables()}
       joinMeeting({...tb,u:uid});$('#bClose').hidden=false;toast(`'${name}' 테이블을 놓았어요`)}
     else{const code=$('#mCode').value.trim();if(code.length<4){toast('코드는 4자 이상으로 정해 줘');return}
-      $('#mMake').hidden=true;goPrivate(code,name);toast(`비밀 코드 '${code}'를 친구에게 알려 줘`)}};
-  $('#codeF').onsubmit=e=>{e.preventDefault();const code=$('#cIn').value.trim();if(code.length<4){toast('코드를 확인해 줘');return}$('#mCode2').hidden=true;goPrivate(code,'')};
+      $('#mErr').textContent='확인하는 중…';createPrivate(code,name).then(err=>{$('#mErr').textContent=err;if(err)return;
+        $('#mMake').hidden=true;goPrivate(code,name);toast(`비밀 코드 '${code}'를 친구에게 알려 줘`)})}};
+  $('#codeF').onsubmit=e=>{e.preventDefault();const code=$('#cIn').value.trim();if(code.length<4){$('#cErr').textContent='코드를 확인해 줘';return}
+    if(!db){$('#mCode2').hidden=true;goPrivate(code,'');return}
+    $('#cErr').textContent='찾는 중…';db.ref('rooms/'+keyOf(code)+'/name').once('value').then(s=>{if(!s.exists()){$('#cErr').textContent='그런 비밀방은 없어. 코드를 다시 확인해 줘.';return}
+      $('#cErr').textContent='';$('#mCode2').hidden=true;goPrivate(code,'')}).catch(()=>{$('#cErr').textContent='연결을 확인해 줘'})};
 
   let lastSend=0;
   $('#sf').onsubmit=e=>{e.preventDefault();const t=$('#msg').value.trim().slice(0,120);if(!t)return;
@@ -532,7 +594,7 @@ function startWorld(){
     db.ref(path).push(data).catch(()=>sys('메시지를 못 보냈어요. 연결을 확인해 줘.',tab))};
 
   /* 루프 */
-  let last=performance.now();
+  let last=performance.now(),camK=0;
   function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const S=SPACES[space].size-1;
     let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
     if(Math.hypot(joy.x,joy.z)>.15){dx=joy.x;dz=joy.z}
@@ -546,7 +608,9 @@ function startWorld(){
       let d=e.tr-e.av.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));
       e.av.position.set(e.x,sp>.5?Math.abs(Math.sin(now/90))*.12:0,e.z);e.av.rotation.y+=d*k}
     [mine.av,...[...peers.values()].map(e=>e.av)].forEach(a=>{if(a.userData.bubble&&now>a.userData.bubbleT){a.remove(a.userData.bubble);a.userData.bubble=null}});
-    cam.position.set(mine.x,space?9:11,mine.z+(space?10:13));cam.lookAt(mine.x,1,mine.z);
+    for(const q of qRings)q.m.rotation.z+=q.s*dt;for(const q of qSparks)q.sp.material.opacity=.45+.55*Math.abs(Math.sin(now/700+q.p));
+    const tk=space?0:Math.max(0,Math.min(1,1-(Math.hypot(mine.x-11,mine.z+6)-7)/9));camK+=(tk-camK)*Math.min(1,dt*3);
+    cam.position.set(mine.x,space?9:11+6*camK,mine.z+(space?10:13+6*camK));cam.lookAt(mine.x,1+4.5*camK,mine.z-2*camK);
     renderer.render(scene,cam);requestAnimationFrame(loop)}
   requestAnimationFrame(loop);
 }
