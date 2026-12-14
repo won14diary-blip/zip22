@@ -612,7 +612,7 @@ function startWorld(){
   sys('2반 광장에 들어왔어요. 바닥을 누르거나 조이스틱으로 걸어 보세요.');
 
   /* ---------- Firebase 실시간 ---------- */
-  let ANON=null,myId=uid;const LOOK=()=>ANON?{n:ANON,c:'#b8a6ff',h:'none'}:{n:me.n.slice(0,10),c:me.c,h:me.h};
+  let ANON=null,EXPOSED=false,myId=uid;const LOOK=()=>ANON&&!EXPOSED?{n:ANON,c:'#b8a6ff',h:'none'}:ANON?{n:me.n.slice(0,8)+'(경고3)',c:me.c,h:me.h}:{n:me.n.slice(0,10),c:me.c,h:me.h};
   let db=null,online=true,srvOff=0;
   let roomKey='lobby',meRef=null,playersRef=null,meetChat=null,meet=null,myTableId=null;
   const joinedAt=Date.now();
@@ -791,7 +791,7 @@ function startWorld(){
       const inp=$('#wIn');if(inp&&left<=0&&!inp.disabled){inp.disabled=true;inp.placeholder='시간 끝!'}
       if(gH()&&left<=0&&!G.ending){G.ending=true;G.ref.child('state/phase').set('review').finally(()=>{if(G)G.ending=false})}}
     if(G.host&&!G.players[G.host]&&pCount()&&!$('#gTake')){renderGame()}}
-  function startGame(){if(!gH())return;const ids=shuffle(Object.keys(G.players));const n=ids.length;if(n<2){toast('2명 이상 모여야 시작할 수 있어');return}
+  function startGame(){if(!gH())return;const ids=shuffle(Object.keys(G.players).filter(u=>u!==G.host));const n=ids.length;if(n<2){toast('주최자 말고 2명 이상 모여야 시작할 수 있어');return}
     const k=Math.max(1,Math.min(G.nT||Math.max(2,Math.round(n/6)),n));const teams={},ros={};ids.forEach((u,i)=>{teams[u]=i%k;ros[u]=str(G.players[u].n,10)});
     const chos=shuffle(CHO_POOL.slice()).slice(0,ROUNDS);
     G.ref.child('words').remove();G.ref.child('scores').remove();
@@ -815,11 +815,11 @@ function startWorld(){
     if(ph==='lobby'){
       const c=el2('div','card',null,B);el2('h3','',`모인 친구 ${pCount()}명`,c);const ch=el2('div','chips',null,c);
       for(const[u,v]of Object.entries(G.players)){const s=el2('span',u===uid?'me':'',str(v.n,10)+(u===G.host?' 👑':''),ch)}
-      if(gH()){const n=pCount();if(!G.nTset)G.nT=Math.max(2,Math.round(n/6));G.nT=Math.max(1,Math.min(G.nT,Math.max(1,n)));
+      if(gH()){const n=Object.keys(G.players).filter(u=>u!==G.host).length;if(!G.nTset)G.nT=Math.max(2,Math.round(n/6));G.nT=Math.max(1,Math.min(G.nT,Math.max(1,n)));
         const c2=el2('div','card',null,B);el2('h3','','모둠 수 정하기',c2);const sp=el2('div','step',null,c2);
         const m=el2('button','','−',sp);el2('b','',String(G.nT),sp);const p=el2('button','','+',sp);el2('span','hint','모둠 인원: '+sizesText(n,G.nT),sp);
         m.onclick=()=>{G.nTset=1;G.nT=Math.max(1,G.nT-1);renderGame()};p.onclick=()=>{G.nTset=1;G.nT=Math.min(Math.max(1,n),G.nT+1);renderGame()};
-        el2('p','hint','모둠은 시작할 때 무작위로, 인원 차이가 1명 이하가 되도록 나뉘어요.',c2);
+        el2('p','hint',`주최자는 게임에 참여하지 않고 점수만 매겨요. 참가자 ${n}명이 시작할 때 무작위로, 인원 차이가 1명 이하가 되도록 나뉘어요.`,c2);
         const go=el2('button','bigbtn','게임 시작 (5라운드)',B);go.disabled=n<2;go.onclick=startGame}
       else el2('p','hint','주최자가 시작하길 기다리는 중이에요. 친구들에게 방 코드를 알려 줘!',B);
       return}
@@ -828,6 +828,10 @@ function startWorld(){
     B.dataset.k=ph==='play'?`play-${r}-${myT}`:'';
     if(ph==='play'){
       el2('div','cho',cho,B);const bar=el2('div','bar',null,B);const bi=el2('i','',null,bar);bi.id='gBar';const tm=el2('div','timer','',B);tm.id='gTimer';
+      if(gH()){el2('p','hint','주최자 화면 · 모둠들이 쓰는 단어가 실시간으로 보여요. 시간이 끝나면 점수를 매겨 줘.',B);const tw=el2('div','teams',null,B);tw.id='hostLive';
+        for(let t=0;t<num(st.nTeams);t++){const card=el2('div','team',null,tw);card.style.setProperty('--tc',TEAMC[t%TEAMC.length]);const top=el2('div','top',null,card);el2('b','',`${t+1}모둠`,top);
+          el2('div','mem',teamNames(t).join(', '),card);const n=wordChips((G.words[r]||[]).filter(x=>x.team===t),cho,card);el2('div','cnt',`조건 맞는 단어 ${n}개`,card)}
+        tickGame();return}
       if(myT<0){el2('p','hint','이번 게임은 관전 중이에요. 다음 판에 같이 해요!',B);return}
       const c=el2('div','card',null,B);c.style.borderLeft='10px solid '+TEAMC[myT%TEAMC.length];
       el2('h3','',`우리 ${myT+1}모둠 · `+teamNames(myT).join(', '),c);
@@ -860,88 +864,114 @@ function startWorld(){
       else el2('p','hint','수고했어요! 주최자가 다시하기를 누르면 새 판이 시작돼요.',B)}}
 
   /* ---------- 블라인드 토크 ---------- */
-  const TALK_MS=180000;let B2=null,bTick=0;
+  const TALK_MS=180000,OFFER_MS=30000;let B2=null,bTick=0,WARN=0;
   const bRef=p=>db.ref('blind/'+p);
+  const BAD=['시발','미친','새끼','ㅅㅂ','ㄸㄹㅇ','또라이','ㅅㄲ','ㅁㅊ','ㅈ'];
+  const badWord=t=>{const s=String(t).replace(/[\s.,!?~\-_*^'"()\[\]·ㆍ0-9]/g,'');return BAD.some(w=>s.includes(w))};
+  function warnMe(){WARN++;if(db)bRef('warn/'+uid).set(WARN).catch(()=>{});
+    if(WARN>=3){exposeMe();toast('경고 3회! 익명이 풀려서 이제 진짜 닉네임으로 보여요')}
+    else toast(`금지어가 있어서 보내지 않았어요. 경고 ${WARN}회 (3회가 되면 익명이 풀려요)`)}
+  function exposeMe(){if(EXPOSED)return;EXPOSED=true;if(db)bRef('exposed/'+uid).set(me.n.slice(0,10)).catch(()=>{});
+    if(ANON){scene.remove(mine.av);mine.av=avatar(LOOK());scene.add(mine.av);lastSig='';pub(true)}
+    if(B2&&B2.pid&&db)bRef('pairs/'+B2.pid+'/exp/'+uid).set(me.n.slice(0,10)).catch(()=>{});if(B2)renderBlind()}
   function openBlind(){if(!db){toast('서버에 연결돼야 할 수 있어');return}
-    B2={st:'lounge',alias:'',queue:{},pid:null,pair:null,chat:[],subs:[],done:false};
+    B2={st:'form',alias:'',queue:{},pid:null,pair:null,chat:[],subs:[],psubs:[]};
     const on=(r,t,cb)=>{r.on(t,cb);B2.subs.push(()=>r.off(t,cb))};
-    on(bRef('queue'),'value',s=>{if(!B2)return;B2.queue=s.val()||{};tryMatch();renderBlind()});
-    on(bRef('match/'+uid),'value',s=>{if(!B2)return;const pid=s.val();if(pid&&pid!==B2.pid)enterPair(str(pid,40))});
-    $('#blindV').hidden=false;bTick=setInterval(tickBlind,500);renderBlind()}
-  function closeBlind(){if(!B2)return;const b=B2;clearInterval(bTick);b.subs.forEach(f=>f());if(b.psubs)b.psubs.forEach(f=>f());
+    on(bRef('queue'),'value',s=>{if(!B2)return;B2.queue=s.val()||{};tryMatch();if(B2.st==='wait'||B2.st==='ask')renderBlind()});
+    on(bRef('match/'+uid),'value',s=>{if(!B2)return;const pid=s.val();if(pid&&pid!==B2.pid&&B2.st==='wait')enterPair(str(pid,40))});
+    bRef('warn/'+uid).once('value').then(s=>{WARN=num(s.val());if(WARN>=3&&ANON)exposeMe()}).catch(()=>{});
+    miniBlind(false);$('#blindV').hidden=false;bTick=setInterval(tickBlind,500);renderBlind()}
+  function closeBlind(){if(!B2)return;const b=B2;clearInterval(bTick);b.subs.forEach(f=>f());b.psubs.forEach(f=>f());
     bRef('queue/'+uid).remove().catch(()=>{});bRef('match/'+uid).remove().catch(()=>{});
-    if(b.pid){bRef('pairs/'+b.pid+'/here/'+uid).remove().catch(()=>{})}
+    if(b.pid)bRef('pairs/'+b.pid).remove().catch(()=>{});
     B2=null;$('#blindV').hidden=true;miniBlind(false);$('#bBody').textContent='';leaveLounge()}
-  $('#bOut').onclick=()=>{if(B2&&B2.st==='chat'&&!confirm('대화 중에 나가면 상대도 대화가 끝나요. 나갈까요?'))return;closeBlind()};
-  function enterLounge(alias){if(ANON)return;leaveMeeting(true);ANON=alias.slice(0,10);myId='b'+rid().slice(0,8);
+  $('#bOut').onclick=()=>{if(B2&&(B2.st==='chat'||B2.st==='offer')&&!confirm('지금 나가면 상대와의 토크도 끝나요. 나갈까요?'))return;closeBlind()};
+  function enterLounge(alias){if(ANON)return;leaveMeeting(true);ANON=alias.slice(0,10);EXPOSED=WARN>=3;myId='b'+rid().slice(0,8);
     scene.remove(mine.av);mine.av=avatar(LOOK());scene.add(mine.av);build(7);mine.x=0;mine.z=1.5;mine.r=Math.PI;
     $('#wName').textContent='블라인드 라운지';$('#bMake').hidden=true;$('#bCode').hidden=true;$('#bLeave').hidden=true;$('#bClose').hidden=true;
     $('#tAll').hidden=true;$('#tMeet').hidden=false;$('#tMeet').firstChild.textContent='라운지 채팅 (익명)';logs.meet=[];
-    meet={id:'blind',name:'라운지',pub:false,lounge:true};sys(`'${ANON}'(으)로 라운지에 들어왔어요. 여기서는 모두 가명과 같은 모습으로 보여요.`,'meet');setTab('meet');
-    if(db)meetChat=listenChat(db.ref('rooms/blind/chat'),'meet');enterRoom('blind')}
-  function leaveLounge(){if(!ANON)return;if(meetChat){meetChat.off();meetChat=null}meet=null;ANON=null;
+    meet={id:'blind',name:'라운지',pub:false,lounge:true};sys(`'${ANON}'(으)로 라운지에 들어왔어요. 여기서는 모두 가명과 같은 모습으로 보여요. 욕설은 금지! 경고 3회면 익명이 풀려요.`,'meet');setTab('meet');
+    if(db)meetChat=listenChat(db.ref('rooms/blind/chat'),'meet');enterRoom('blind');if(EXPOSED&&db)bRef('exposed/'+uid).set(me.n.slice(0,10)).catch(()=>{})}
+  function leaveLounge(){if(!ANON)return;if(meetChat){meetChat.off();meetChat=null}meet=null;ANON=null;EXPOSED=false;
     if(meRef){meRef.onDisconnect().cancel();meRef.remove()}myId=uid;
     scene.remove(mine.av);mine.av=avatar(me);scene.add(mine.av);build(0);mine.x=-9.75;mine.z=-7;
     $('#bMake').hidden=false;$('#bCode').hidden=false;$('#tAll').hidden=false;$('#tMeet').hidden=true;setTab('all');enterRoom('lobby');toast('라운지를 나왔어요. 다시 원래 닉네임으로 보여요')}
   const miniBlind=v=>$('#blindV').classList.toggle('mini',v);
-  function applyBlind(alias){enterLounge(alias);miniBlind(true);B2.alias=alias.slice(0,10);B2.st='wait';const q=bRef('queue/'+uid);q.onDisconnect().remove();
-    q.set({a:B2.alias,ts:firebase.database.ServerValue.TIMESTAMP});renderBlind()}
-  function cancelBlind(){bRef('queue/'+uid).remove();B2.st='lounge';renderBlind()}
+  function joinQueue(){B2.st='wait';const q=bRef('queue/'+uid);q.onDisconnect().remove();q.set({a:ANON,ts:firebase.database.ServerValue.TIMESTAMP});miniBlind(true);renderBlind()}
+  function toAsk(msg){if(B2.psubs)B2.psubs.forEach(f=>f());B2.psubs=[];bRef('match/'+uid).remove().catch(()=>{});
+    B2.pid=null;B2.pair=null;B2.st='ask';B2.chat=[];B2.res=null;B2.voted=null;B2.myAcc=null;mine.x=0;mine.z=1.5;target=null;miniBlind(true);if(msg)toast(msg);renderBlind()}
   async function tryMatch(){if(!B2||B2.st!=='wait'||B2.matching)return;const ents=Object.entries(B2.queue);if(ents.length<2||!B2.queue[uid])return;
     ents.sort((x,y)=>num(x[1].ts)-num(y[1].ts)||(x[0]<y[0]?-1:1));if(ents[0][0]!==uid)return;
     const others=ents.slice(1);const pick=others[Math.random()*others.length|0];const pu=pick[0];let got=null;B2.matching=true;
     try{await bRef('queue').transaction(q=>{if(!q||!q[uid]||!q[pu])return;got={me:q[uid],you:q[pu]};delete q[uid];delete q[pu];return q});
-      if(got){const pid=rid()+rid();await bRef('pairs/'+pid).set({a:uid,b:pu,al:{[uid]:str(got.me.a,10),[pu]:str(got.you.a,10)},start:firebase.database.ServerValue.TIMESTAMP});
+      if(got){const pid=rid()+rid();await bRef('pairs/'+pid).set({a:uid,b:pu,al:{[uid]:str(got.me.a,10),[pu]:str(got.you.a,10)},made:firebase.database.ServerValue.TIMESTAMP});
         await bRef('match/'+pu).set(pid);await bRef('match/'+uid).set(pid)}}
     catch(e){}finally{if(B2)B2.matching=false}}
-  function enterPair(pid){miniBlind(false);B2.pid=pid;B2.st='chat';B2.chat=[];B2.pair=null;B2.voted=null;B2.res=null;if(B2.psubs)B2.psubs.forEach(f=>f());B2.psubs=[];
+  function enterPair(pid){B2.pid=pid;B2.st='offer';B2.chat=[];B2.pair=null;B2.voted=null;B2.res=null;B2.myAcc=null;B2.cleared=false;B2.psubs.forEach(f=>f());B2.psubs=[];
+    miniBlind(false);bRef('queue/'+uid).remove().catch(()=>{});
     const on=(r,t,cb)=>{r.on(t,cb);B2.psubs.push(()=>r.off(t,cb))};const pr=bRef('pairs/'+pid);
-    const here=pr.child('here/'+uid);here.onDisconnect().remove();here.set(true);
-    on(pr,'value',s=>{if(!B2||B2.pid!==pid)return;const v=s.val();if(!v){if(B2.st==='chat'){B2.st='gone';renderBlind()}return}
-      const first=!B2.pair;B2.pair=v;const other=v.a===uid?v.b:v.a;B2.other=other;
+    pr.onDisconnect().remove();
+    on(pr,'value',s=>{if(!B2||B2.pid!==pid)return;const v=s.val();
+      if(!v){if(B2.res)return;if(B2.st==='offer'){if(B2.myAcc===true){B2.psubs.forEach(f=>f());B2.psubs=[];B2.pid=null;B2.pair=null;bRef('match/'+uid).remove().catch(()=>{});toast('상대가 수락하지 않았어요. 다른 상대를 찾을게요');joinQueue()}else toAsk('토크가 취소됐어요')}
+        else if(B2.st==='chat'){B2.st='gone';renderBlind()}return}
+      B2.pair=v;const other=v.a===uid?v.b:v.a;B2.other=other;const acc=v.acc||{};
+      if(B2.st==='offer'&&acc[uid]===true&&acc[other]===true){B2.st='chat';if(v.a===uid&&!v.start)pr.child('start').set(firebase.database.ServerValue.TIMESTAMP)}
       const vt=v.votes||{};if(other in vt&&uid in vt&&!B2.res){B2.res=(vt[uid]===true&&vt[other]===true)?'yes':'no';if(B2.res==='yes')pr.child('real/'+uid).set(me.n.slice(0,10));
         if(v.a===uid)setTimeout(()=>pr.remove().catch(()=>{}),30000)}
-      if(B2.st==='chat'&&v.here&&!v.here[other]&&!first&&B2.sawOther&&!B2.res){B2.st='gone'}
-      if(v.here&&v.here[other])B2.sawOther=true;
       renderBlind()});
     on(pr.child('chat'),'child_added',s=>{if(!B2||B2.pid!==pid)return;const v=s.val()||{};const t=str(v.t,200);if(!t)return;B2.chat.push({u:str(v.u,12),t});drawChat()});
     renderBlind()}
-  function backToLounge(){if(B2.psubs)B2.psubs.forEach(f=>f());B2.psubs=[];if(B2.pid)bRef('pairs/'+B2.pid+'/here/'+uid).remove().catch(()=>{});
-    bRef('match/'+uid).remove().catch(()=>{});B2.pid=null;B2.pair=null;B2.st='lounge';B2.chat=[];mine.x=0;mine.z=1.5;target=null;miniBlind(!!ANON);renderBlind()}
-  const leftMs=()=>B2&&B2.pair?Math.max(0,num(B2.pair.start)+TALK_MS-gNow()):TALK_MS;
-  function tickBlind(){if(!B2||B2.st!=='chat')return;const l=leftMs();const tm=$('#bTimer');if(tm){const s=Math.ceil(l/1000);tm.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
-    if(l<=0&&!$('#bVote')&&!B2.res)renderBlind()}
-  function drawChat(){const c=$('#bChat');if(!c||!B2.pair)return;c.textContent='';const al=B2.pair.al||{};const wh=$('#bWho');if(wh)wh.textContent=`나: ${al[uid]||B2.alias} · 상대: ${al[B2.other]||'…'}`;
-    el2('div','bm sys','완전한 익명 대화예요. 이 대화는 두 사람만 볼 수 있어요.',c);
-    for(const m of B2.chat){const d=el2('div','bm'+(m.u===uid?' me':''),null,c);el2('small','',m.u===uid?`나 (${al[uid]||''})`:(al[m.u]||'상대'),d);d.append(document.createTextNode(m.t))}
+  function answerOffer(ok){if(!B2||!B2.pid)return;B2.myAcc=ok;const pr=bRef('pairs/'+B2.pid);
+    if(ok){pr.child('acc/'+uid).set(true);renderBlind()}else{pr.remove().catch(()=>{});toAsk('토크를 거절했어요')}}
+  const leftMs=()=>B2&&B2.pair&&B2.pair.start?Math.max(0,num(B2.pair.start)+TALK_MS-gNow()):TALK_MS;
+  const nameOf=u=>{const p=B2.pair||{};const ex=p.exp||{};return ex[u]?`${ex[u]} (경고 3회)`:((p.al||{})[u]||'상대')};
+  function tickBlind(){if(!B2)return;
+    if(B2.st==='offer'&&B2.pair&&gNow()>num(B2.pair.made)+OFFER_MS){if(B2.pid)bRef('pairs/'+B2.pid).remove().catch(()=>{});toAsk('시간 안에 둘 다 수락하지 않아서 취소됐어요');return}
+    if(B2.st!=='chat')return;const l=leftMs();const tm=$('#bTimer');if(tm){const s=Math.ceil(l/1000);tm.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+    if(l<=0&&B2.pair&&B2.pair.start&&!B2.cleared){B2.cleared=true;B2.chat=[];if(B2.pair.a===uid)bRef('pairs/'+B2.pid+'/chat').remove().catch(()=>{});renderBlind()}}
+  function drawChat(){const c=$('#bChat');if(!c||!B2.pair)return;c.textContent='';const wh=$('#bWho');if(wh)wh.textContent=`나: ${nameOf(uid)} · 상대: ${nameOf(B2.other)}`;
+    if(B2.cleared){el2('div','bm sys','3분이 지나서 대화가 모두 사라졌어요.',c);return}
+    el2('div','bm sys','완전한 익명 대화예요. 두 사람만 볼 수 있고, 3분이 지나면 모두 사라져요. 욕설은 보내지지 않고 경고가 쌓여요.',c);
+    for(const m of B2.chat){const d=el2('div','bm'+(m.u===uid?' me':''),null,c);el2('small','',m.u===uid?`나 (${nameOf(uid)})`:nameOf(m.u),d);d.append(document.createTextNode(m.t))}
     c.scrollTop=c.scrollHeight}
-  function renderBlind(){if(!B2)return;const B=$('#bBody');const st=B2.st;
-    if(st==='chat'&&B.dataset.k===B2.pid+(leftMs()>0?'t':'v')+(B2.voted==null?'':'x')+(B2.res||'')+(B2.pair&&B2.pair.real?Object.keys(B2.pair.real).length:0)&&$('#bChat')){drawChat();return}
-    B.dataset.k=st==='chat'?B2.pid+(leftMs()>0?'t':'v')+(B2.voted==null?'':'x')+(B2.res||'')+(B2.pair&&B2.pair.real?Object.keys(B2.pair.real).length:0):'';B.textContent='';
-    const qn=Object.keys(B2.queue).length;
-    if(st==='lounge'){const c=el2('div','card',null,B);el2('h3','','블라인드 라운지 · 신청서',c);
-      el2('p','hint','진짜 닉네임 대신 쓸 가명을 정해 줘. 2명 이상 모이면 무작위로 1:1 익명 대화가 시작돼요. 대화는 3분!',c);
-      const fm=el2('form','wform',null,c);const inp=el2('input','',null,fm);inp.maxLength=10;inp.placeholder='가명 (예: 노란우산)';if(ANON)inp.value=ANON;inp.autocomplete='off';el2('button','','신청하기',fm);
-      fm.onsubmit=e=>{e.preventDefault();const a=inp.value.trim();if(!a){toast('가명을 적어 줘');return}if(a===me.n){toast('진짜 닉네임 말고 가명을 써 줘');return}if(ANON&&a!==ANON){toast('라운지 안에서는 처음 정한 가명을 그대로 써요');inp.value=ANON;return}applyBlind(a)};
-      el2('p','hint',`지금 신청하고 기다리는 사람 ${qn}명`,B);return}
-    if(st==='wait'){const c=el2('div','card vote',null,B);el2('h3','',`'${B2.alias}'(으)로 신청했어요`,c);
-      el2('p','hint',qn>=2?'짝을 정하는 중…':`상대를 기다리는 중… (대기 ${qn}명)`,c);const x=el2('button','bigbtn alt','신청 취소',c);x.onclick=cancelBlind;return}
-    if(st==='gone'){const c=el2('div','card vote',null,B);el2('h3','','상대가 대화방을 나갔어요',c);el2('p','hint','익명인 채로 라운지 한가운데로 돌아가요.',c);
-      const b=el2('button','bigbtn','라운지로 돌아가기',c);b.onclick=backToLounge;return}
-    if(st==='chat'){const al=(B2.pair&&B2.pair.al)||{};
-      const hd=el2('div','card',null,B);const top=el2('div','top',null,hd);top.style.cssText='display:flex;align-items:baseline;gap:10px';
-      const who=el2('b','',`나: ${al[uid]||B2.alias} · 상대: ${al[B2.other]||'…'}`,top);who.id='bWho';const tm=el2('span','timer','',top);tm.id='bTimer';tm.style.marginLeft='auto';
+  function renderBlind(){if(!B2)return;const B=$('#bBody');const st=B2.st;const P=B2.pair||{};
+    const key=st+'|'+(B2.pid||'')+'|'+(leftMs()>0?'t':'v')+'|'+(B2.voted==null?'':'x')+'|'+(B2.res||'')+'|'+Object.keys(P.real||{}).length+'|'+Object.keys(P.acc||{}).length+'|'+B2.myAcc+'|'+B2.cleared+'|'+Object.keys(P.exp||{}).length+'|'+EXPOSED+'|'+(B2.pair?1:0);
+    if(st==='chat'&&B.dataset.k===key&&$('#bChat')){drawChat();return}
+    if(B.dataset.k===key&&st!=='wait'&&st!=='ask')return;
+    B.dataset.k=key;B.textContent='';const qn=Object.keys(B2.queue).length;
+    if(st==='form'){const c=el2('div','card',null,B);el2('h3','','블라인드 토크 · 신청서',c);
+      el2('p','hint','진짜 닉네임 대신 쓸 가명을 정해 줘. 라운지 안에서는 모두 가명과 같은 모습으로 보여요.',c);
+      const fm=el2('form','wform',null,c);const inp=el2('input','',null,fm);inp.maxLength=10;inp.placeholder='가명 (예: 노란우산)';inp.autocomplete='off';el2('button','','들어가기',fm);
+      fm.onsubmit=e=>{e.preventDefault();const a=inp.value.trim();if(!a){toast('가명을 적어 줘');return}if(a===me.n){toast('진짜 닉네임 말고 가명을 써 줘');return}if(badWord(a)){toast('가명에 금지어가 있어요');return}
+        enterLounge(a);B2.alias=a;B2.st='ask';miniBlind(true);renderBlind()};return}
+    if(st==='ask'){const c=el2('div','card vote',null,B);el2('h3','','블라인드 토크를 하시겠습니까?',c);
+      el2('p','hint',`'예'를 누른 사람끼리 무작위로 짝이 돼요. 지금 기다리는 사람 ${qn}명`+(EXPOSED?' · 경고 3회로 익명이 풀린 상태예요':''),c);
+      const rw=el2('div','row2',null,c);rw.style.justifyContent='center';const y=el2('button','bigbtn','예',rw),n=el2('button','bigbtn alt','아니오',rw);
+      y.onclick=joinQueue;n.onclick=()=>{miniBlind(true);toast('라운지를 둘러봐요. 하고 싶어지면 예를 눌러 줘')};return}
+    if(st==='wait'){const c=el2('div','card vote',null,B);el2('h3','','상대를 찾는 중…',c);
+      el2('p','hint',qn>=2?'짝을 정하는 중이에요':`'예'를 누른 사람이 더 오길 기다리는 중 (대기 ${qn}명)`,c);const x=el2('button','bigbtn alt','그만 기다리기',c);
+      x.onclick=()=>{bRef('queue/'+uid).remove();toAsk()};return}
+    if(st==='offer'){const c=el2('div','card vote',null,B);el2('h3','','토크 상대가 잡혔습니다. 수락하시겠습니까?',c);
+      el2('p','hint',`상대 가명: ${nameOf(B2.other)} · 30초 안에 둘 다 수락하면 3분 동안 익명 토크가 시작돼요.`,c);
+      if(B2.myAcc===true){el2('p','hint','수락했어요! 상대의 수락을 기다리는 중…',c);return}
+      const rw=el2('div','row2',null,c);rw.style.justifyContent='center';const y=el2('button','bigbtn','수락',rw),n=el2('button','bigbtn alt','거절',rw);
+      y.onclick=()=>answerOffer(true);n.onclick=()=>answerOffer(false);return}
+    if(st==='gone'){const c=el2('div','card vote',null,B);el2('h3','','상대가 토크를 나갔어요',c);el2('p','hint','익명인 채로 라운지 한가운데로 돌아가요.',c);
+      const b=el2('button','bigbtn','라운지로 돌아가기',c);b.onclick=()=>toAsk();return}
+    if(st==='chat'){const hd=el2('div','card',null,B);const top=el2('div','top',null,hd);top.style.cssText='display:flex;align-items:baseline;gap:10px';
+      const who=el2('b','','',top);who.id='bWho';const tm=el2('span','timer','',top);tm.id='bTimer';tm.style.marginLeft='auto';
       const ch=el2('div','bchat',null,hd);ch.id='bChat';drawChat();
-      if(B2.res==='yes'){const real=(B2.pair&&B2.pair.real)||{};const c=el2('div','card vote',null,B);el2('h3','','정체 공개! 🎉',c);
-        const rv=el2('div','reveal',null,c);el2('span','',`${al[uid]} = ${real[uid]||me.n}`,rv);el2('b','','×',rv);el2('span','',`${al[B2.other]} = ${real[B2.other]||'…'}`,rv);
-        el2('p','hint','서로 더 친해지고 싶대요! 광장에서 만나 봐요.',c);const b=el2('button','bigbtn','라운지로 돌아가기',c);b.onclick=backToLounge;return}
+      if(B2.res==='yes'){const real=P.real||{};const c=el2('div','card vote',null,B);el2('h3','','정체 공개! 🎉',c);
+        const rv=el2('div','reveal',null,c);el2('span','',`${(P.al||{})[uid]} = ${real[uid]||me.n}`,rv);el2('b','','×',rv);el2('span','',`${(P.al||{})[B2.other]} = ${real[B2.other]||'…'}`,rv);
+        el2('p','hint','서로 더 친해지고 싶대요! 광장에서 만나 봐요.',c);const b=el2('button','bigbtn','라운지로 돌아가기',c);b.onclick=()=>toAsk();return}
       if(B2.res==='no'){const c=el2('div','card vote',null,B);el2('h3','','익명으로 남았어요',c);el2('p','hint','이번엔 정체를 공개하지 않아요. 라운지 한가운데로 돌아가요.',c);
-        const b=el2('button','bigbtn','라운지로 돌아가기',c);b.onclick=backToLounge;return}
+        const b=el2('button','bigbtn','라운지로 돌아가기',c);b.onclick=()=>toAsk();return}
       if(leftMs()>0){const fm=el2('form','wform',null,B);const inp=el2('input','',null,fm);inp.id='bIn';inp.maxLength=200;inp.placeholder='익명으로 대화해 봐';inp.autocomplete='off';el2('button','','보내기',fm);
-        fm.onsubmit=e=>{e.preventDefault();const t=inp.value.trim().slice(0,200);if(!t)return;inp.value='';bRef('pairs/'+B2.pid+'/chat').push({u:uid,t,ts:firebase.database.ServerValue.TIMESTAMP})};
+        fm.onsubmit=e=>{e.preventDefault();const t=inp.value.trim().slice(0,200);if(!t)return;if(badWord(t)){inp.value='';warnMe();return}
+          inp.value='';bRef('pairs/'+B2.pid+'/chat').push({u:uid,t,ts:firebase.database.ServerValue.TIMESTAMP})};
         tickBlind();return}
       const c=el2('div','card vote',null,B);c.id='bVote';el2('h3','','더 친해지고 싶나요?',c);el2('p','hint','(정체가 공개됩니다!) 둘 다 "예"를 골라야 공개돼요. 내 선택은 상대에게 보이지 않아요.',c);
-      if(B2.voted!=null){el2('p','hint',`선택 완료! 상대의 선택을 기다리는 중…`,c);return}
+      if(B2.voted!=null){el2('p','hint','선택 완료! 상대의 선택을 기다리는 중…',c);return}
       const rw=el2('div','row2',null,c);rw.style.justifyContent='center';
       const y=el2('button','bigbtn','예',rw),n=el2('button','bigbtn alt','아니오',rw);
       const vote=v=>{B2.voted=v;bRef('pairs/'+B2.pid+'/votes/'+uid).set(v);renderBlind()};y.onclick=()=>vote(true);n.onclick=()=>vote(false)}}
@@ -1007,6 +1037,7 @@ function startWorld(){
 
   let lastSend=0;
   $('#sf').onsubmit=e=>{e.preventDefault();const t=$('#msg').value.trim().slice(0,120);if(!t)return;
+    if(badWord(t)){$('#msg').value='';if(ANON)warnMe();else toast('금지어가 있어서 보내지 않았어요');return}
     if(Date.now()-lastSend<700){toast('조금 천천히 보내 줘');return}lastSend=Date.now();$('#msg').value='';
     const L1=LOOK();const data={u:myId,n:L1.n,c:L1.c,t,ts:firebase.database.ServerValue.TIMESTAMP};
     if(!db){logs[tab].push({n:data.n,c:data.c,t});renderLog();bubble(mine.av,t);return}
