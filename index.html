@@ -113,6 +113,23 @@ form label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
 .chatIcon{top:calc(env(safe-area-inset-top,0px) + 12px);left:max(16px,env(safe-area-inset-left,0px));width:56px;height:56px;border-radius:50%;border:0;background:var(--blue);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .chatIcon i{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#ff6b5a;color:#fff;font:700 12px/22px "Noto Sans KR",sans-serif;font-style:normal}
 @media(max-width:600px){.chatmin .acts{top:calc(env(safe-area-inset-top,0px) + 12px)}}
+.bd{width:min(560px,100%);max-height:86svh;display:flex;flex-direction:column;background:#f4f6ff;border-radius:22px;border:2px solid var(--ink);box-shadow:6px 6px 0 var(--blue);overflow:hidden}
+.bd header{display:flex;align-items:center;gap:10px;padding:16px 18px;background:var(--blue);color:#fff}
+.bd header h2{margin:0;font-size:22px;font-weight:900;letter-spacing:-.02em;flex:1;min-width:0;overflow-wrap:anywhere}
+.bd header button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--ink);font-size:26px;line-height:1;cursor:pointer;flex:none}
+.bd .list{overflow:auto;padding:14px;display:grid;gap:12px}
+.post{background:#fff;border:2px solid #c9d0f7;border-radius:16px;padding:14px 16px}
+.post .tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;background:#e4e8ff;color:var(--blue)}
+.post.quiz .tag{background:#ffe9a8;color:#7a5600}
+.post p{margin:8px 0 0;font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere}
+.post .by{margin-top:8px;font-size:13px;color:#5b6080}
+.post .ans{margin-top:10px;border-top:1px dashed #c9d0f7;padding-top:8px;display:grid;gap:6px}
+.post .ans div{font-size:15px;overflow-wrap:anywhere}
+.post .ans b{margin-right:6px;color:var(--blue)}
+.post form{display:flex;gap:6px;margin-top:10px}
+.post form input{flex:1;min-width:0;min-height:42px;border:2px solid var(--ink);border-radius:10px;padding:0 10px;font-size:16px}
+.post form button{min-height:42px;padding:0 14px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+.bd .empty{text-align:center;color:#5b6080;padding:30px 10px;font:400 26px/1.3 "Nanum Pen Script",cursive}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 200px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:30;max-width:calc(100% - 32px);text-align:center}
 </style>
 
@@ -201,6 +218,18 @@ form label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
     <div class="row"><button type="button" class="x">닫기</button><button class="ok" id="qOk">답변 올리기</button></div>
     <p class="small">올린 답변은 나중에 고치거나 지울 수 없어요.</p>
   </form>
+</div>
+<div class="modal" id="mBox" hidden>
+  <form class="box" id="boxF">
+    <h2>모임 상자</h2><p id="boxSub">게시판에 올릴 글을 골라 써 줘.</p>
+    <div class="two"><button type="button" id="kPost" aria-pressed="true">공지·게시물<small>소식, 소개, 알림</small></button><button type="button" id="kQuiz" aria-pressed="false">퀴즈 내기<small>방문자가 답장해요</small></button></div>
+    <textarea id="boxText" maxlength="300" placeholder="게시판에 올릴 내용을 적어 줘 (300자까지)" required></textarea>
+    <div class="row"><button type="button" class="x">취소</button><button class="ok">게시판에 올리기</button></div>
+    <p class="small">올린 글과 답장은 고치거나 지울 수 없어요.</p>
+  </form>
+</div>
+<div class="modal" id="mBoard" hidden>
+  <div class="bd"><header><h2 id="bdTitle">모임 게시판</h2><button type="button" id="bdX" aria-label="게시판 닫기">×</button></header><div class="list" id="bdList"></div></div>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -330,8 +359,20 @@ function startWorld(){
     const sh=new T.Mesh(new T.CircleGeometry(2.9,40),new T.MeshBasicMaterial({color:0x4a55a0,transparent:true,opacity:.16}));sh.rotation.x=-Math.PI/2;sh.position.y=.01;sh.scale.x=1.5;t.add(sh);
     t.position.set(x,0,z);t.scale.setScalar(s);g.add(t);return t};
   const stool=(g,x,z)=>{cyl(g,.42,.42,.5,'#dfe3fb',x,0,z);cyl(g,.46,.46,.06,'#f3f5ff',x,.5,z)};
+  const boardMesh=(g,x,z,ry)=>{const t=new T.Group();const W='#e8ebff',B='#86a0f0',S='#b8c6ff';
+    const bx=(w,hh,d,c,px,py,pz)=>{const m=new T.Mesh(new T.BoxGeometry(w,hh,d),LMat(c));m.position.set(px,py+hh/2,pz);t.add(m);return m};
+    [-1.55,1.55].forEach(px=>{bx(.62,.34,.62,S,px,0,0);bx(.46,.12,.46,W,px,.34,0);bx(.36,2.5,.36,W,px,.46,0);bx(.5,.14,.5,W,px,.6,0);bx(.5,.28,.5,W,px,2.9,0)});
+    bx(2.74,1.8,.08,B,0,.9,0);bx(2.8,.14,.2,W,0,.78,0);
+    const arch=new T.Shape();arch.moveTo(-1.45,0);arch.lineTo(1.45,0);arch.lineTo(1.45,.18);arch.quadraticCurveTo(0,.62,-1.45,.18);arch.lineTo(-1.45,0);
+    const am=new T.Mesh(new T.ExtrudeGeometry(arch,{depth:.2,bevelEnabled:false}),LMat(W));am.position.set(0,2.68,-.1);t.add(am);
+    t.position.set(x,0,z);t.rotation.y=ry||0;g.add(t);return t};
+  const paperBox=(g,x,z,ry)=>{const t=new T.Group();const B='#86a0f0',D='#6d88e6';
+    const bx=(w,hh,d,c,px,py,pz,rz)=>{const m=new T.Mesh(new T.BoxGeometry(w,hh,d),LMat(c));m.position.set(px,py+hh/2,pz);if(rz)m.rotation.z=rz;t.add(m);return m};
+    bx(1.5,.95,.8,B,0,0,0);bx(1.5,.06,.1,D,0,.95,.36);bx(1.5,.06,.1,D,0,.95,-.36);bx(.1,.06,.8,D,.71,.95,0);bx(.1,.06,.8,D,-.71,.95,0);
+    bx(1.1,.42,.05,'#ffffff',0,.7,.05,.04);bx(1.05,.46,.05,'#f3f5ff',.04,.7,-.08,-.05);
+    t.position.set(x,0,z);t.rotation.y=ry||0;g.add(t);return t};
   const nearTree=(x,z,r)=>Math.hypot(x-11,z+6)<r;
-  const qRings=[],qSparks=[];
+  const qRings=[],qSparks=[],roomHits=[];
   const starTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(220,230,255,.7)');gr.addColorStop(1,'rgba(220,230,255,0)');
     x.fillStyle=gr;x.beginPath();x.moveTo(32,0);x.quadraticCurveTo(36,28,64,32);x.quadraticCurveTo(36,36,32,64);x.quadraticCurveTo(28,36,0,32);x.quadraticCurveTo(28,28,32,0);x.fill();const t=new T.CanvasTexture(c);return t})();
   function qTree(g,X,Z){
@@ -369,7 +410,7 @@ function startWorld(){
 
   let treeHit=null,ansHit=null,bookObj=null,bookHit=null,world=null,ground=null,space=0,tableLayer=null,privName='';const tableMeshes=new Map();const peers=new Map();const tables=new Map();
   function build(si){
-    qRings.length=0;qSparks.length=0;if(world)scene.remove(world);world=new T.Group();scene.add(world);space=si;const S=SPACES[si];
+    qRings.length=0;qSparks.length=0;roomHits.length=0;if(world)scene.remove(world);world=new T.Group();scene.add(world);space=si;const S=SPACES[si];
     scene.background=new T.Color(S.sky);scene.fog=new T.Fog(S.sky,30,si?40:90);
     ground=new T.Mesh(new T.PlaneGeometry(S.size*2+4,S.size*2+4),M(S.ground));ground.rotation.x=-Math.PI/2;world.add(ground);
     let sd=si*97+11;const r=()=>(sd=sd*16807%2147483647)/2147483647;
@@ -399,6 +440,10 @@ function startWorld(){
       if(si===5){for(let i=0;i<40;i++)ball(world,.06+r()*.08,'#ffffff',(r()-.5)*W*2,1+r()*3,(r()-.5)*W*2);ball(world,2.2,'#a77bff',6,4,-W+1)}
       if(si===6){box(world,3,1,1.4,'#14162a',-5,0,-6);for(let i=0;i<7;i++)box(world,.36,.06,.9,'#ffffff',-6.3+i*.43,1,-6.2);cyl(world,.8,.8,.9,'#ff6b5a',5,0,-6)}
       ovalTable(world,0,0,1.7);for(let i=0;i<8;i++){const a=i*Math.PI/4;stool(world,Math.cos(a)*6.2,Math.sin(a)*4.4)}
+      boardMesh(world,-7.6,3.2,.7);paperBox(world,7.6,3.8,-.5).scale.setScalar(1.5);
+      {const l1=label('모임 게시판','#2a4bff','#ffffff',.55);l1.position.set(-7.6,4,3.2);world.add(l1);const l2=label('모임 상자','#ffffff','#2a4bff',.5);l2.position.set(7.6,1.9,3.8);world.add(l2);
+       const h1=new T.Mesh(new T.BoxGeometry(4.2,4,2),new T.MeshBasicMaterial({visible:false}));h1.position.set(-7.6,1.8,3.2);h1.userData.board='here';world.add(h1);roomHits.push(h1);
+       const h2=new T.Mesh(new T.BoxGeometry(2.6,2.4,2),new T.MeshBasicMaterial({visible:false}));h2.position.set(7.6,.9,3.8);h2.userData.mbox='here';world.add(h2);roomHits.push(h2)}
     }
     if(si){bookObj=null;bookHit=null;treeHit=null;ansHit=null}
     tableLayer=new T.Group();world.add(tableLayer);tableMeshes.clear();
@@ -433,8 +478,10 @@ function startWorld(){
   cv.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]});
   cv.addEventListener('pointerup',e=>{if(!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>8)return;
     const b=cv.getBoundingClientRect();v2.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(v2,cam);
-    const hits=ray.intersectObjects([...tableMeshes.values()].map(t=>t.hit).concat([bookHit,treeHit,ansHit].filter(Boolean),ground));
-    if(!hits.length)return;const o=hits[0].object;if(o.userData.book){openBook('roster');return}if(o.userData.ansbook){openBook('answers');return}if(o.userData.qtree){openQ();return}
+    const hits=ray.intersectObjects([...tableMeshes.values()].flatMap(t=>t.hits||[t.hit]).concat(roomHits,[bookHit,treeHit,ansHit].filter(Boolean),ground));
+    if(!hits.length)return;const o=hits[0].object;if(o.userData.board){const b=o.userData.board;openBoard(b==='here'?meet&&meet.id:b.id,b==='here'?(privName||'비밀방'):b.name);return}
+    if(o.userData.mbox){const b=o.userData.mbox;openBox(b==='here'?meet&&meet.id:b.id,b==='here'?(privName||'비밀방'):b.name);return}
+    if(o.userData.book){openBook('roster');return}if(o.userData.ansbook){openBook('answers');return}if(o.userData.qtree){openQ();return}
     if(o.userData.table){joinMeeting(o.userData.table);return}});
 
   /* 조이스틱 */
@@ -487,7 +534,11 @@ function startWorld(){
     for(const[id,tb]of tables)if(!tableMeshes.has(id)){const g=new T.Group();ovalTable(g,0,0,.75);
       const l=label('모임 · '+tb.name,'#2a4bff','#ffffff',.55);l.position.y=2.2;g.add(l);
       const hit=new T.Mesh(new T.CylinderGeometry(2,2,2.4,12),new T.MeshBasicMaterial({visible:false}));hit.position.y=1;hit.userData.table=tb;g.add(hit);
-      g.position.set(tb.x,0,tb.z);tableLayer.add(g);tableMeshes.set(id,{g,hit})}}
+      boardMesh(g,-3.4,-2.2,.5);paperBox(g,3.3,-1.6,-.4);
+      const bl=label('게시판','#ffffff','#2a4bff',.45);bl.position.set(-3.4,3.7,-2.2);g.add(bl);
+      const h1=new T.Mesh(new T.BoxGeometry(4,4,2),new T.MeshBasicMaterial({visible:false}));h1.position.set(-3.4,1.8,-2.2);h1.userData.board=tb;g.add(h1);
+      const h2=new T.Mesh(new T.BoxGeometry(2.4,2.4,2),new T.MeshBasicMaterial({visible:false}));h2.position.set(3.3,.9,-1.6);h2.userData.mbox=tb;g.add(h2);
+      g.position.set(tb.x,0,tb.z);tableLayer.add(g);tableMeshes.set(id,{g,hit,hits:[hit,h1,h2]})}}
 
   function listenChat(ref,where){const q=ref.limitToLast(100);
     q.on('child_added',s=>{const v=s.val()||{};const t=str(v.t,120);if(!t)return;
@@ -554,14 +605,14 @@ function startWorld(){
       let had=false;const nr=db.ref('rooms/'+key+'/name');const watch=s=>{if(s.exists()){had=true;return}if(had&&meet&&meet.id===key){nr.off('value',watch);leavePrivate();toast('방장이 비밀방을 없앴어요')}};nr.on('value',watch);meet.unwatch=()=>nr.off('value',watch);
       meetChat=listenChat(db.ref('rooms/'+key+'/chat'),'meet')}
     enterRoom(key)}
-  function leavePrivate(){if(meet&&meet.unwatch)meet.unwatch();$('#bClose').hidden=true;$('#bClose').textContent='모임 없애기';if(meetChat){meetChat.off();meetChat=null}meet=null;privName='';build(0);mine.x=0;mine.z=9;target=null;
+  function leavePrivate(){closeBoard();$('#mBox').hidden=true;if(meet&&meet.unwatch)meet.unwatch();$('#bClose').hidden=true;$('#bClose').textContent='모임 없애기';if(meetChat){meetChat.off();meetChat=null}meet=null;privName='';build(0);mine.x=0;mine.z=9;target=null;
     $('#bMake').hidden=false;$('#bCode').hidden=false;$('#bLeave').hidden=true;$('#bLeave').textContent='모임 나가기';$('#tMeet').hidden=true;setTab('all');enterRoom('lobby')}
   $('#bLeave').onclick=()=>{if(space)leavePrivate();else leaveMeeting()};
   $('#bClose').onclick=async()=>{if(meet&&!meet.pub&&space){if(!confirm('비밀방을 없앨까요? 이 방의 대화도 모두 사라지고 되돌릴 수 없어요.'))return;
       const key=meet.id,nk=nameKey(privName||'');if(meet.unwatch)meet.unwatch();
-      try{if(db){if(nk)await db.ref('roomNames/'+nk).remove();await db.ref('rooms/'+key).remove()}}catch(e){toast('없애지 못했어요. 연결을 확인해 줘');return}
+      try{if(db){if(nk)await db.ref('roomNames/'+nk).remove();await db.ref('rooms/'+key).remove();db.ref('boards/'+key).remove().catch(()=>{})}}catch(e){toast('없애지 못했어요. 연결을 확인해 줘');return}
       leavePrivate();toast('비밀방을 없앴어요');return}
-    if(!meet||!meet.pub)return;const id=meet.id;leaveMeeting(true);if(db)db.ref('tables/'+id).remove();else{tables.delete(id);drawTables()}toast('모임을 없앴어요')};
+    if(!meet||!meet.pub)return;const id=meet.id;leaveMeeting(true);if(db){db.ref('tables/'+id).remove();db.ref('boards/'+id).remove().catch(()=>{})}else{tables.delete(id);drawTables()}toast('모임을 없앴어요')};
 
   /* 질문 나무 */
   let curQ=-1;
@@ -578,6 +629,45 @@ function startWorld(){
     else{ANSWERS.push(rec);toast('답변집에 올라갔어요')}};
   if(db)db.ref('qa/answers').limitToLast(300).on('child_added',s=>{const v=s.val()||{};const q=num(v.q);const t=str(v.t,300);if(!t||!(q>=0&&q<QUESTIONS.length))return;
     ANSWERS.push({q,qt:str(v.qt,80),t,n:str(v.n,10),ts:num(v.ts)});if(!$('#bookv').hidden&&bmode==='answers'&&bp===0)drawPage()});
+
+  /* 모임 게시판·상자 */
+  let bdRef=null,bdId=null,boxId=null,boxKind='post';const bdPosts=new Map(),bdAns=new Map();const localBoard={};
+  const setKind=k=>{boxKind=k;$('#kPost').setAttribute('aria-pressed',k==='post');$('#kQuiz').setAttribute('aria-pressed',k==='quiz');
+    $('#boxText').placeholder=k==='quiz'?'퀴즈 질문을 적어 줘 (예: 우리 동아리가 만든 첫 작품은?)':'게시판에 올릴 내용을 적어 줘 (300자까지)'};
+  $('#kPost').onclick=()=>setKind('post');$('#kQuiz').onclick=()=>setKind('quiz');
+  function openBox(id,name){if(!id)return;boxId=id;$('#boxSub').textContent=`'${name}' 게시판에 올릴 글을 골라 써 줘.`;$('#boxText').value='';setKind('post');$('#mBox').hidden=false}
+  $('#boxF').onsubmit=e=>{e.preventDefault();const t=$('#boxText').value.trim().slice(0,300);if(!t||!boxId)return;
+    const rec={k:boxKind,t,n:me.n.slice(0,10),u:uid,ts:db?firebase.database.ServerValue.TIMESTAMP:Date.now()};$('#mBox').hidden=true;
+    if(db)db.ref('boards/'+boxId+'/posts').push(rec).then(()=>toast(boxKind==='quiz'?'퀴즈를 게시판에 올렸어요':'게시판에 올렸어요')).catch(()=>toast('못 올렸어요. 연결을 확인해 줘'));
+    else{(localBoard[boxId]=localBoard[boxId]||[]).push({...rec,id:rid()});toast('게시판에 올렸어요');if(bdId===boxId)renderBoard()}};
+  function renderBoard(){const L=$('#bdList');L.textContent='';
+    const posts=db?[...bdPosts.values()]:(localBoard[bdId]||[]);posts.sort((a,b)=>b.ts-a.ts);
+    if(!posts.length){const d=document.createElement('div');d.className='empty';d.textContent='아직 글이 없어요. 모임 상자를 눌러 첫 글을 올려 봐!';L.appendChild(d);return}
+    for(const p of posts){const c=document.createElement('div');c.className='post'+(p.k==='quiz'?' quiz':'');
+      const tg=document.createElement('span');tg.className='tag';tg.textContent=p.k==='quiz'?'퀴즈':'공지·게시물';c.appendChild(tg);
+      const pp=document.createElement('p');pp.textContent=p.t;c.appendChild(pp);
+      const by=document.createElement('div');by.className='by';const d=new Date(p.ts||Date.now());by.textContent=`— ${p.n||'친구'} · ${d.getMonth()+1}/${d.getDate()}`;c.appendChild(by);
+      if(p.k==='quiz'){const A=document.createElement('div');A.className='ans';const list=[...(bdAns.get(p.id)||new Map()).values()].sort((a,b)=>a.ts-b.ts);
+        if(!list.length){const e0=document.createElement('div');e0.style.color='#5b6080';e0.textContent='첫 답장을 남겨 봐!';A.appendChild(e0)}
+        for(const a of list){const r=document.createElement('div');const b=document.createElement('b');b.textContent=a.n||'친구';r.append(b,document.createTextNode(a.t));A.appendChild(r)}
+        c.appendChild(A);
+        const fm=document.createElement('form');const inp=document.createElement('input');inp.maxLength=120;inp.placeholder='답장 쓰기';inp.setAttribute('aria-label','퀴즈 답장');
+        const sb=document.createElement('button');sb.textContent='보내기';fm.append(inp,sb);
+        fm.onsubmit=ev=>{ev.preventDefault();const t=inp.value.trim().slice(0,120);if(!t)return;inp.value='';
+          const rec={t,n:me.n.slice(0,10),u:uid,ts:db?firebase.database.ServerValue.TIMESTAMP:Date.now()};
+          if(db)db.ref('boards/'+bdId+'/answers/'+p.id).push(rec).catch(()=>toast('답장을 못 보냈어요'));else{const m=bdAns.get(p.id)||new Map();m.set(rid(),rec);bdAns.set(p.id,m);renderBoard()}};
+        c.appendChild(fm)}
+      L.appendChild(c)}}
+  function closeBoard(){$('#mBoard').hidden=true;if(bdRef){bdRef.forEach(r=>r.off());bdRef=null}}
+  function openBoard(id,name){if(!id)return;closeBoard();bdId=id;bdPosts.clear();bdAns.clear();$('#bdTitle').textContent=`'${name}' 게시판`;$('#mBoard').hidden=false;renderBoard();
+    if(!db)return;const pr=db.ref('boards/'+id+'/posts').limitToLast(100),ar=db.ref('boards/'+id+'/answers');
+    let tm=0;const later=()=>{clearTimeout(tm);tm=setTimeout(renderBoard,60)};
+    pr.on('child_added',s=>{const v=s.val()||{};const t=str(v.t,300);if(!t)return;bdPosts.set(s.key,{id:s.key,k:v.k==='quiz'?'quiz':'post',t,n:str(v.n,10),ts:num(v.ts)});later()});
+    pr.on('child_removed',s=>{bdPosts.delete(s.key);later()});
+    ar.on('child_added',s=>{const m=new Map();s.forEach(c=>{const v=c.val()||{};const t=str(v.t,120);if(t)m.set(c.key,{t,n:str(v.n,10),ts:num(v.ts)})});bdAns.set(s.key,m);later()});
+    ar.on('child_changed',s=>{const m=new Map();s.forEach(c=>{const v=c.val()||{};const t=str(v.t,120);if(t)m.set(c.key,{t,n:str(v.n,10),ts:num(v.ts)})});bdAns.set(s.key,m);later()});
+    ar.on('child_removed',s=>{bdAns.delete(s.key);later()});bdRef=[pr,ar]}
+  $('#bdX').onclick=closeBoard;$('#mBoard').addEventListener('click',e=>{if(e.target.id==='mBoard')closeBoard()});
 
   /* 모임 만들기 창 */
   let isPub=true;
