@@ -71,7 +71,7 @@ form label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
 @media(max-width:600px){.log{height:96px}.acts{top:calc(env(safe-area-inset-top,0px) + 214px);max-width:none}.pill{padding:0 12px;font-size:13px}}
 .joy{left:max(24px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 24px);width:150px;height:150px;border-radius:50%;background:rgba(20,22,42,.45);border:2px solid rgba(255,255,255,.35);touch-action:none;display:none}
 .joy i{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.35);border:3px solid var(--blue)}
-.touch .joy{display:block}.touch .tip{display:none}
+.joy{display:block!important}.touch .tip{display:none}
 .tip{display:none!important;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 16px);font-size:13px;opacity:.75;text-align:right;text-shadow:0 1px 3px #000}
 @media(max-width:600px){.tip{display:none}}
 .modal{position:fixed;inset:0;background:rgba(10,12,28,.55);display:grid;place-items:center;padding:16px;z-index:20}
@@ -220,7 +220,7 @@ const BOOK=[
   {no:'2203',name:'풋살러',why:'점심시간이면 운동장에 있어서',likes:['풋살','축구 하이라이트'],three:['팀플레이','승부욕','에너지'],story:'지는 건 싫지만 패스 받는 건 더 좋아.',memory:'반 대항 풋살 4강',q:'제일 좋아하는 운동 뭐야?'}
 ];
 const BOOK_SIZE=28;
-const QUESTIONS=['요즘 제일 자주 듣는 노래는?','최근에 가장 크게 웃었던 순간은?','하루 동안 아무거나 할 수 있다면 뭘 할래?','2반에서 고마웠던 친구와 그 이유는?','나만 아는 맛집이나 단골 가게는?','어릴 때 꿈은 뭐였어?','요즘 빠져 있는 것 하나만!','시험 끝나면 제일 먼저 하고 싶은 일은?','가장 좋아하는 계절과 그 이유는?','무인도에 딱 세 가지만 가져간다면?','최근에 본 영화나 드라마 추천해 줘','내가 생각하는 나의 장점 하나는?','스트레스 받을 때 나만의 해소법은?','10년 뒤 나는 뭘 하고 있을까?','지금 당장 떠나고 싶은 여행지는?','최애 간식은?','가장 기억에 남는 학교 행사는?','요즘 고민 하나를 가볍게 말한다면?','하나만 배울 수 있다면 배우고 싶은 것은?','친구에게 들은 말 중 가장 힘이 됐던 말은?','아침형 인간이야, 저녁형 인간이야?','내 방에서 가장 아끼는 물건은?','다시 태어나면 해 보고 싶은 직업은?','2반을 한 단어로 표현한다면?','올해 가장 잘한 일은?','올해 가장 아쉬운 일은?','요즘 가장 감사한 것은?','슈퍼파워가 하나 생긴다면?','최근에 새로 알게 된 재밌는 사실은?','가장 좋아하는 급식 메뉴는?','혼자만의 시간에 주로 뭐 해?','내 인생 책이나 인생 웹툰은?','요즘 꽂힌 유튜브 채널이나 콘텐츠는?','친구들이 잘 모르는 나의 의외의 모습은?','가장 자신 있는 요리는?','학교에 하나만 생긴다면 생겼으면 하는 것은?','내가 좋아하는 소리나 냄새는?','반 친구들과 꼭 같이 해 보고 싶은 것은?','최근에 용기 냈던 순간은?','나를 웃게 만드는 사소한 것은?','어떤 동물과 닮았다는 말을 들어?','가장 좋아하는 과목과 이유는?','하루가 25시간이면 남는 1시간에 뭐 할래?','요즘 나의 작은 목표는?','중학교 때의 나에게 해 주고 싶은 말은?','내 MBTI나 성격을 한 줄로 소개한다면?','가장 좋아하는 캐릭터는?','방학에 꼭 하고 싶은 일은?','지금 기분을 날씨로 표현한다면?','2반 친구들에게 하고 싶은 한마디는?'];
+const QUESTIONS=["나를 세 가지 단어로 표현한다면? 그 이유는?", "사람들이 나에 대해 잘 모르는 의외의 모습은?", "살면서 가장 중요하게 생각하는 가치는 무엇인가?", "요즘 가장 관심 있는 것은?", "졸업 후 5년 뒤 나의 모습은 어떨까?", "하루 중 가장 좋아하는 시간대는?", "나만 알고 있는 소소한 행복은?", "요즘 가장 자주 듣는 노래는?", "나를 가장 잘 설명하는 물건 하나를 고른다면?", "지금 당장 어디든 떠날 수 있다면 어디로 가고 싶은가?", "최근 가장 기억에 남는 순간은?", "스트레스를 받을 때 나만의 해소 방법은?", "나에게 가장 큰 영향을 준 사람은?", "어릴 때의 나와 지금의 나는 어떻게 달라졌을까?", "내가 생각하는 나의 가장 큰 장점은?", "반대로 고치고 싶은 습관이 있다면?", "아무도 없는 하루가 주어진다면 무엇을 하고 싶은가?", "나에게 가장 잘 어울리는 계절은? 그 이유는?", "최근 새롭게 알게 된 나의 모습은?", "내가 가장 자신 있는 분야는?", "친구들이 나를 어떤 사람으로 기억해 줬으면 좋겠는가?", "지금까지 가장 용기 냈던 순간은?", "나에게 우정이란 무엇인가?", "누군가에게 꼭 한 번 해 주고 싶은 말은?", "내가 가장 좋아하는 장소는 어디인가?", "하루 동안 다른 사람으로 살아볼 수 있다면 누구를 선택할까?", "요즘 나를 웃게 만드는 것은?", "나에게 가장 잘 어울리는 별명은?", "지금까지 가장 잘했다고 생각하는 선택은?", "내가 생각하는 어른스러움이란 무엇인가?", "나만의 확고한 취향 하나를 소개한다면?", "꼭 한 번 도전해 보고 싶은 일은?", "내가 가장 편안함을 느끼는 순간은?", "최근 가장 많이 고민하는 것은?", "나에게 학교생활이란 어떤 의미인가?", "우리 반에서 가장 기억에 남는 순간은?", "2학년 2반 친구들에게 추천하고 싶은 것은?", "우리 반에서 꼭 해보고 싶은 활동은?", "친구들과 함께했던 일 중 다시 경험하고 싶은 순간은?", "지금의 나에게 가장 필요한 말은?", "10년 뒤에도 변하지 않았으면 하는 나의 모습은?", "미래의 나에게 질문 하나를 남긴다면?", "인생에서 꼭 이루고 싶은 목표는?", "성공과 행복 중 하나를 선택해야 한다면? 그 이유는?", "나에게 실패란 어떤 의미인가?", "돈과 시간이 충분하다면 가장 먼저 하고 싶은 일은?", "지금까지 살아오면서 가장 감사했던 순간은?", "나의 인생을 영화로 만든다면 제목은 무엇일까?", "지금까지의 나에게 점수를 준다면 몇 점인가? 그 이유는?", "마지막으로, 사람들이 나에 대해 꼭 알아줬으면 하는 것은?"];
 const TOPICS=['요즘 빠져 있는 것 하나씩 자랑하기','시험 끝나고 하고 싶은 일 말하기','서로에게 추천하고 싶은 노래 한 곡','최근에 본 영상 중 제일 웃긴 것','각자의 진로나 관심 분야 소개하기','우리 반 추억 하나씩 꺼내기','방학 계획 공유하기','최애 간식 토너먼트','요즘 고민 가볍게 나누기','서로의 공부 꿀팁 나누기','가 보고 싶은 여행지 이야기','인생 영화·드라마 추천','학교에 바라는 것 한 가지','어릴 때 이야기 하나씩','이번 주 가장 좋았던 순간'];
 const SPACES=[
   {name:'2반 광장',ground:'#9fd88a',sky:'#bfe0ff',size:34},
@@ -274,7 +274,7 @@ function drawPage(){pgEl.className='pg';pgEl.textContent='';pgEl.scrollTop=0;
   const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;pgEl.appendChild(e);return e};
   if(bmode==='answers'){
     if(bp===0){el('div','num','Q&A');el('h2','','2반 질문 나무 답변집');el('p','why',`지금까지 답변 ${ANSWERS.length}개 · 최신 답변부터 보여요`);if(!ANSWERS.length)el('p','empty','아직 답변이 없어요. 나무의 질문지를 눌러 첫 답변을 남겨 봐!');$('#pn').textContent='오른쪽을 눌러 넘기기';return}
-    const a=ANSWERS[ANSWERS.length-bp];el('div','num','Q'+(a.q+1));el('h2','',QUESTIONS[a.q]||'');el('p','ans',a.t);
+    const a=ANSWERS[ANSWERS.length-bp];el('div','num','Q'+(a.q+1));el('h2','',a.qt||QUESTIONS[a.q]||'');el('p','ans',a.t);
     const d=new Date(a.ts||Date.now());el('p','by',`— ${a.n||'익명'} · ${d.getMonth()+1}/${d.getDate()}`);
     $('#pn').textContent=`${bp} / ${ANSWERS.length}  ·  왼쪽 누르면 앞장, 오른쪽 누르면 다음 장`;return}
   if(bp===0){pgEl.classList.add('cover');const im=document.createElement('img');im.src=coverSrc();im.alt='2-2.zip 표지';pgEl.appendChild(im);$('#pn').textContent='오른쪽을 눌러 넘기기';return}
@@ -427,7 +427,7 @@ function startWorld(){
 
   /* 이동 */
   const keys={};let target=null;
-  addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!$('#bookv').hidden)return;keys[e.key.toLowerCase()]=true});
+  
   addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
   const ray=new T.Raycaster(),v2=new T.Vector2();let downAt=null;
   cv.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]});
@@ -435,8 +435,7 @@ function startWorld(){
     const b=cv.getBoundingClientRect();v2.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(v2,cam);
     const hits=ray.intersectObjects([...tableMeshes.values()].map(t=>t.hit).concat([bookHit,treeHit,ansHit].filter(Boolean),ground));
     if(!hits.length)return;const o=hits[0].object;if(o.userData.book){openBook('roster');return}if(o.userData.ansbook){openBook('answers');return}if(o.userData.qtree){openQ();return}
-    if(o.userData.table){const tb=o.userData.table;target={x:tb.x+1.8,z:tb.z+1.8};joinMeeting(tb);return}
-    target={x:hits[0].point.x,z:hits[0].point.z}});
+    if(o.userData.table){joinMeeting(o.userData.table);return}});
 
   /* 조이스틱 */
   const joy={x:0,z:0,id:null};
@@ -540,7 +539,7 @@ function startWorld(){
     try{const[a,b]=await Promise.all([db.ref('rooms/'+key+'/name').once('value'),db.ref('roomNames/'+nk).once('value')]);
       if(a.exists())return'이미 다른 비밀방이 쓰는 코드야. 다른 코드로 바꿔 줘.';
       if(b.exists())return'같은 이름의 비밀방이 이미 있어. 다른 이름으로 바꿔 줘.';
-      await db.ref('roomNames/'+nk).set(key);await db.ref('rooms/'+key+'/name').set(name);return''}
+      await db.ref('roomNames/'+nk).set(key);await db.ref('rooms/'+key+'/owner').set(uid);await db.ref('rooms/'+key+'/name').set(name);return''}
     catch(e){return'비밀방을 만들지 못했어. 다른 코드나 이름으로 다시 해 줘.'}}
   function goPrivate(code,name){leaveMeeting(true);
     const h=hash(code.trim().toLowerCase());const si=1+h%6;const key='p'+si+'-'+h.toString(36);
@@ -549,29 +548,36 @@ function startWorld(){
     $('#tMeet').hidden=false;$('#tMeet').firstChild.textContent='비밀방 채팅';logs.meet=[];
     meet={id:key,name:privName,pub:false};
     sys(`비밀방에 들어왔어요. 코드를 아는 친구만 올 수 있어요.`,'meet');topicTips(key);setTab('meet');
+    $('#bClose').hidden=true;$('#bClose').textContent='비밀방 없애기';
     if(db){if(!name)db.ref('rooms/'+key+'/name').once('value',s=>{const n=str(s.val(),16);if(n){privName=n;$('#wName').textContent=n}});
+      db.ref('rooms/'+key+'/owner').once('value',s=>{if(meet&&meet.id===key&&s.val()===uid)$('#bClose').hidden=false});
+      let had=false;const nr=db.ref('rooms/'+key+'/name');const watch=s=>{if(s.exists()){had=true;return}if(had&&meet&&meet.id===key){nr.off('value',watch);leavePrivate();toast('방장이 비밀방을 없앴어요')}};nr.on('value',watch);meet.unwatch=()=>nr.off('value',watch);
       meetChat=listenChat(db.ref('rooms/'+key+'/chat'),'meet')}
     enterRoom(key)}
-  function leavePrivate(){if(meetChat){meetChat.off();meetChat=null}meet=null;privName='';build(0);mine.x=0;mine.z=9;target=null;
+  function leavePrivate(){if(meet&&meet.unwatch)meet.unwatch();$('#bClose').hidden=true;$('#bClose').textContent='모임 없애기';if(meetChat){meetChat.off();meetChat=null}meet=null;privName='';build(0);mine.x=0;mine.z=9;target=null;
     $('#bMake').hidden=false;$('#bCode').hidden=false;$('#bLeave').hidden=true;$('#bLeave').textContent='모임 나가기';$('#tMeet').hidden=true;setTab('all');enterRoom('lobby')}
   $('#bLeave').onclick=()=>{if(space)leavePrivate();else leaveMeeting()};
-  $('#bClose').onclick=()=>{if(!meet||!meet.pub)return;const id=meet.id;leaveMeeting(true);if(db)db.ref('tables/'+id).remove();else{tables.delete(id);drawTables()}toast('모임을 없앴어요')};
+  $('#bClose').onclick=async()=>{if(meet&&!meet.pub&&space){if(!confirm('비밀방을 없앨까요? 이 방의 대화도 모두 사라지고 되돌릴 수 없어요.'))return;
+      const key=meet.id,nk=nameKey(privName||'');if(meet.unwatch)meet.unwatch();
+      try{if(db){if(nk)await db.ref('roomNames/'+nk).remove();await db.ref('rooms/'+key).remove()}}catch(e){toast('없애지 못했어요. 연결을 확인해 줘');return}
+      leavePrivate();toast('비밀방을 없앴어요');return}
+    if(!meet||!meet.pub)return;const id=meet.id;leaveMeeting(true);if(db)db.ref('tables/'+id).remove();else{tables.delete(id);drawTables()}toast('모임을 없앴어요')};
 
   /* 질문 나무 */
   let curQ=-1;
-  const seenQ=()=>{try{const a=JSON.parse(ls.get('zip22-seenq')||'[]');return Array.isArray(a)?a.filter(n=>Number.isInteger(n)):[]}catch(e){return[]}};
+  const seenQ=()=>{try{const a=JSON.parse(ls.get('zip22-seenq2')||'[]');return Array.isArray(a)?a.filter(n=>Number.isInteger(n)):[]}catch(e){return[]}};
   function openQ(){const seen=seenQ();const left=QUESTIONS.map((_,i)=>i).filter(i=>!seen.includes(i));
     if(!left.length){curQ=-1;$('#qText').textContent='50개 질문을 모두 받았어요! 답변집에서 친구들의 답을 구경해 봐.';$('#qBody').hidden=true;$('#qOk').hidden=true}
-    else{curQ=left[Math.random()*left.length|0];seen.push(curQ);ls.set('zip22-seenq',JSON.stringify(seen));
+    else{curQ=left[Math.random()*left.length|0];seen.push(curQ);ls.set('zip22-seenq2',JSON.stringify(seen));
       $('#qText').textContent=`Q${curQ+1}. ${QUESTIONS[curQ]}`;$('#qBody').hidden=false;$('#qOk').hidden=false;$('#qAns').value=''}
     $('#mQ').hidden=false}
   $('#qF').onsubmit=e=>{e.preventDefault();const t=$('#qAns').value.trim().slice(0,300);if(curQ<0||!t)return;
-    const rec={q:curQ,t,n:me.n.slice(0,10),u:uid,ts:db?firebase.database.ServerValue.TIMESTAMP:Date.now()};
+    const rec={q:curQ,qt:QUESTIONS[curQ],t,n:me.n.slice(0,10),u:uid,ts:db?firebase.database.ServerValue.TIMESTAMP:Date.now()};
     $('#mQ').hidden=true;
     if(db)db.ref('qa/answers').push(rec).then(()=>toast('답변집에 올라갔어요')).catch(()=>toast('답변을 못 올렸어요. 연결을 확인해 줘'));
     else{ANSWERS.push(rec);toast('답변집에 올라갔어요')}};
   if(db)db.ref('qa/answers').limitToLast(300).on('child_added',s=>{const v=s.val()||{};const q=num(v.q);const t=str(v.t,300);if(!t||!(q>=0&&q<QUESTIONS.length))return;
-    ANSWERS.push({q,t,n:str(v.n,10),ts:num(v.ts)});if(!$('#bookv').hidden&&bmode==='answers'&&bp===0)drawPage()});
+    ANSWERS.push({q,qt:str(v.qt,80),t,n:str(v.n,10),ts:num(v.ts)});if(!$('#bookv').hidden&&bmode==='answers'&&bp===0)drawPage()});
 
   /* 모임 만들기 창 */
   let isPub=true;
